@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aiup-shadleaf",
+  "version": "0.1.0",
+  "description": "AI Unified Process UI layer with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, and in-process page tests",
+  "author": {
+    "name": "Jakob",
+    "url": "https://github.com/mrwylan"
+  },
+  "homepage": "https://github.com/mrwylan/aiup-shadleaf",
+  "repository": "https://github.com/mrwylan/aiup-shadleaf"
+}

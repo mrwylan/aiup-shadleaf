@@ -1,0 +1,34 @@
+{
+  "name": "aiup-shadleaf",
+  "displayName": "AI Unified Process Shadleaf",
+  "description": "AI Unified Process UI layer with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, and in-process page tests",
+  "version": "0.1.0",
+  "author": {
+    "name": "Jakob",
+    "url": "https://github.com/mrwylan"
+  },
+  "dependencies": [
+    {
+      "name": "aiup-core",
+      "marketplace": "ai-unified-process-marketplace",
+      "version": ">=3.16.1"
+    },
+    {
+      "name": "aiup-spring-boot",
+      "marketplace": "ai-unified-process-marketplace",
+      "version": ">=3.7.0"
+    }
+  ],
+  "homepage": "https://github.com/mrwylan/aiup-shadleaf",
+  "repository": "https://github.com/mrwylan/aiup-shadleaf",
+  "license": "Apache-2.0",
+  "keywords": [
+    "aiup",
+    "ai-unified-process",
+    "shadleaf",
+    "thymeleaf",
+    "spring-mvc",
+    "htmx",
+    "ui-layer"
+  ]
+}

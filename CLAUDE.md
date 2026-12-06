@@ -1,0 +1,52 @@
+<!--
+Copyright 2025-2026 Simon Martinelli and the AI Unified Process contributors.
+Part of the AI Unified Process — https://unifiedprocess.ai
+Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
+-->
+
+# CLAUDE.md
+
+Guidance for working in this repository: the `aiup-shadleaf` layer plugin of the AI Unified Process, maintained
+outside the [marketplace](https://github.com/AI-Unified-Process/marketplace) until its adoption (README, "Roadmap").
+
+## Keep it adoption-ready
+
+- `aiup-shadleaf/` must stay a folder the marketplace can take over by copying it. Follow the upstream conventions,
+  above all [`docs/guides/layer-skill.md`](https://github.com/AI-Unified-Process/marketplace/blob/main/docs/guides/layer-skill.md)
+  and the marketplace's `CLAUDE.md`: skill structure, Scope, Run Directly, Handover, Markers, DO NOT, Workflow.
+- Never change `aiup-core` behaviour from here. A gap in the core is raised upstream as an issue or pull request.
+- Skills, references, and manifests are written in English.
+- Every Markdown file starts with the copyright header comment; every script carries it as comments.
+- A skill links only to files inside its own skill folder (`check-skill-links.sh`); anything else is named, not
+  linked.
+- The `@UseCase` annotation block in `shadleaf-ui-test` must stay identical to the one in the upstream layer test
+  skills (`check-usecase-annotation.sh`).
+- `references/layer.md` is the layer catalog row `/stack` discovers; keep it in the upstream format.
+
+## Manifests and versions
+
+- Four manifests carry the same `version` and `description`: `.claude-plugin/plugin.json`, `plugin.json`,
+  `.tessl-plugin/plugin.json`, and the entry in `.claude-plugin/marketplace.json` (description only). Bump them
+  together.
+- Dependencies live in `.claude-plugin/plugin.json` only, as `{name, marketplace, version}` with the marketplace
+  `ai-unified-process-marketplace` and a `>=MAJOR.MINOR.PATCH` constraint.
+- The Tessl names stay `ai-unified-process/aiup-shadleaf`: the upstream checks require that namespace.
+- `mcp.json` mirrors `.mcp.json` with `streamable-http` for `http`.
+
+## Check every change
+
+```bash
+claude plugin validate --strict .
+claude plugin validate --strict ./aiup-shadleaf
+bash scripts/check-against-upstream.sh
+```
+
+All three must pass before a commit; CI runs them on every push and weekly against the current upstream `main`.
+
+## Shadleaf facts the skills rely on
+
+- Shadleaf follows semantic versioning since 1.0.0. Its API is the components, props, message keys, and styling hooks;
+  markup outside the hooks may change in a minor release, so tests never locate elements by library classes.
+- Props are checked only while a page renders, not at compile time.
+- Documentation for agents: `https://shadleaf.dev/<version>/llms.txt`; offline, the component templates in the
+  starter jar declare their props in `<sl:props>`.

@@ -1,0 +1,4 @@
+# Skills, scripts and manifests are read by agents and run on Linux CI: keep LF everywhere.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

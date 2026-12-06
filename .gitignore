@@ -1,0 +1,15 @@
+# IDEs and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings and scratch
+.claude/settings.local.json
+*.local.md
+
+# Eval runs and build output of eval inputs
+evals/**/target/
+evals/**/node_modules/
+evals/**/runs/

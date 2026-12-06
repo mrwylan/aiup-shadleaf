@@ -1,0 +1,36 @@
+name: Validate plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Upstream moves on its own: check weekly that the plugin still passes the current marketplace checks.
+  schedule:
+    - cron: "17 5 * * 1"
+
+# The checks only read the repository.
+permissions:
+  contents: read
+
+jobs:
+  claude-code:
+    name: Claude Code plugin validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate the marketplace and the plugin (strict)
+        run: |
+          npx --yes @anthropic-ai/claude-code plugin validate --strict .
+          npx --yes @anthropic-ai/claude-code plugin validate --strict ./aiup-shadleaf
+
+  upstream:
+    name: AI Unified Process marketplace checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run the upstream checks against aiup-shadleaf
+        run: bash scripts/check-against-upstream.sh
