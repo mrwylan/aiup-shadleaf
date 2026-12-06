@@ -109,6 +109,10 @@ which a documentation search does not return. shadleaf-ui now warns that the 1.1
 rules win on htmx 4 (the Shadleaf 1.2 docs are htmx 4). The mock serves the 1.1.0 docs whatever version is asked for;
 the real Context7 serves the latest unless the agent passes the project's version.
 
+After the move to Shadleaf 1.2.0 (demo app, inputs, and mock), a run with the plugin only (5 minutes, $1.71) scored
+1.00: one `query-docs` call to the mock, the htmx 4 markup of the 1.2 guide (`:inherited` on the results), the
+whole-page cases in the controller and in the Handover, both pages rendered.
+
 ## Checks
 
 | Check                                         | What it ensures                                                                       |
