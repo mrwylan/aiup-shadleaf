@@ -64,14 +64,14 @@ jobs:
     env:
       OVERLAY: ${{ github.workspace }}/build/overlay
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
       # The render check builds every run's project; Testcontainers uses the runner's Docker.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -153,7 +153,7 @@ jobs:
 
       - name: Keep the result
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eval-aiup-shadleaf-${{ github.run_number }}
           path: |
