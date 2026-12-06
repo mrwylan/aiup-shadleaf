@@ -28,6 +28,44 @@ EVALS = ROOT / "evals" / "aiup-shadleaf"
 # Never part of an input: the demo app's README describes the solution, target/ is build output.
 ALWAYS_SKIP = {"README.md", "target"}
 
+# The guest search with htmx (UC-021, NFR-005), taken back to the plain page: the template, the controller, and the
+# page test's htmx tests. The layout keeps loading htmx.
+UC021_HTMX_PAGE = [
+    ("src/main/resources/templates/guests/list.html",
+     r"\n *<!--/\* NFR-005:.*?\*/-->(\n *<form id=\"guest-search\"[^\n]*?th:action=\"@\{/guests\}\")\n[^>]*>", r"\1>"),
+    ("src/main/resources/templates/guests/list.html",
+     r"\n *<!--/\* Swapped by htmx:.*?\*/-->(\n *<div id=\"guest-results\")[^>]*>", r"\1>"),
+    ("src/main/java/com/example/hotel/guest/ui/FindGuestController.java",
+     r"\n\nimport io\.github\.wimdeblauwe\.htmx\.spring\.boot\.mvc\.HtmxRequest;", ""),
+    ("src/main/java/com/example/hotel/guest/ui/FindGuestController.java",
+     r"/\*\*\n \* (UC-021 Find Guest\. [^\n]*?\(step 2\)\.) With htmx.*?\*/", r"/** \1 */"),
+    ("src/main/java/com/example/hotel/guest/ui/FindGuestController.java",
+     r"Pageable pageable,\n\s*HtmxRequest htmxRequest, Model model\)", "Pageable pageable, Model model)"),
+    ("src/main/java/com/example/hotel/guest/ui/FindGuestController.java",
+     r"return wantsFragment\(htmxRequest\) \? \"guests/list :: results\" : \"guests/list\";", 'return "guests/list";'),
+    ("src/main/java/com/example/hotel/guest/ui/FindGuestController.java",
+     r"\n\n    /\*\*\n     \* An htmx request for part of the page\..*?\n    \}\n(?=\n    /\*\* Only the columns)", "\n"),
+    ("src/test/java/com/example/hotel/guest/ui/UC021FindGuestPageTest.java",
+     r"\nimport org\.springframework\.test\.web\.servlet\.assertj\.MockMvcTester;", ""),
+    ("src/test/java/com/example/hotel/guest/ui/UC021FindGuestPageTest.java",
+     r"\n\n    @Autowired\n    MockMvcTester mvc;", ""),
+    ("src/test/java/com/example/hotel/guest/ui/UC021FindGuestPageTest.java",
+     r"    @Test\n    @UseCase\(id = \"UC-021\"\)\n    void answers_an_htmx_search_.*?(?=    private HtmlPage search)", ""),
+]
+
+# No htmx at all: the project before the stack took it in (pom, layout, stack file, NFR-005).
+WITHOUT_HTMX = UC021_HTMX_PAGE + [
+    ("pom.xml", r"\n *<htmx-spring-boot\.version>.*?<htmx\.version>[^\n]*", ""),
+    ("pom.xml", r"\n *<dependency>\n *<groupId>io\.github\.wimdeblauwe</groupId>\n *<artifactId>htmx-spring-boot-thymeleaf"
+                r".*?<artifactId>webjars-locator-lite</artifactId>\n *</dependency>", ""),
+    ("src/main/resources/templates/layout/head.html",
+     r"\n *<!--/\* htmx 4 from its WebJar.*?hx-alpine-compat\.min\.js\}\" defer></script>", ""),
+    ("docs/architecture/stack.md", r"\| Shadleaf 1\.1, htmx 4 \|", "| Shadleaf 1.1         |"),
+    ("docs/architecture/stack.md", r"\nThe layout loads htmx 4 from its WebJar.*?what a requirement asks for\.", ""),
+    ("docs/requirements.md", r"\n\| NFR-005 \|[^\n]*", ""),
+    ("docs/use_cases/UC-021-find-guest.md", r", \[NFR-005\]\(\.\./requirements\.md\)", ""),
+]
+
 UC020_UI = {
     "remove": [
         "src/main/java/com/example/hotel/guest/ui/RegisterGuestController.java",
@@ -36,7 +74,7 @@ UC020_UI = {
         "src/test/resources/db/migration/R__uc020_register_guest.sql",
     ],
     # (file, regex, replacement): the regex must match exactly once
-    "edit": [
+    "edit": WITHOUT_HTMX + [
         ("src/main/resources/templates/guests/list.html",
          r"\n *<!--/\* UC-020 Register Guest \*/-->\n *<sl:button[^>]*>.*?</sl:button>", ""),
         ("docs/use_cases/UC-020-register-guest.md",
@@ -46,8 +84,16 @@ UC020_UI = {
     ],
 }
 
+UC021_HTMX = {
+    "remove": [],
+    "edit": UC021_HTMX_PAGE + [
+        ("docs/requirements.md", r"(\| NFR-005 \|[^\n]*\| )Implemented \|", r"\1Open        |"),
+    ],
+}
+
 SCENARIOS = {
     "shadleaf-ui-on-service-handover": UC020_UI,
+    "shadleaf-ui-htmx-enhancement": UC021_HTMX,
 }
 
 

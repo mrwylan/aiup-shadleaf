@@ -7,7 +7,11 @@
 <body>
 <div id="page-content">
   <div class="toolbar">
-    <form id="guest-search" role="search" method="get" th:action="@{/guests}">
+    <!--/* NFR-005: with htmx the search runs while the agent types and swaps only the results; without it, the form
+      and the button load the page as before. It asks for the page's own URL and selects the results from it. */-->
+    <form id="guest-search" role="search" method="get" th:action="@{/guests}"
+          hx:get="@{/guests}" hx-trigger="input changed delay:300ms, search, submit" hx-sync="this:replace"
+          hx-target="#guest-results" hx-select="#guest-results" hx-swap="outerHTML show:none" hx-push-url="true">
       <sl:field for="last-name-search" orientation="horizontal">
         <sl:field-label>Search by last name</sl:field-label>
         <sl:input type="search" name="lastName" th:value="${lastName}" autocomplete="off"/>
@@ -21,7 +25,11 @@
     </sl:button>
   </div>
 
-  <div id="guest-results">
+  <!--/* Swapped by htmx: the sort, page, and size links inherit boost, target, select, and swap (htmx 4 inherits only
+    what says :inherited), and keep their ids, so the focus comes back to the link that was followed. */-->
+  <div id="guest-results" th:fragment="results"
+       hx-boost:inherited="true" hx-target:inherited="#guest-results" hx-select:inherited="#guest-results"
+       hx-swap:inherited="outerHTML show:none">
     <sl:query-params except="lastName" form="guest-search"/>
     <sl:table id="guest-table" th:page="${guests}">
       <thead>

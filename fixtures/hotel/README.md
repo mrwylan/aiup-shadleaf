@@ -25,7 +25,7 @@ compared with the Vaadin views built from the same specifications.
 | Use case                                                         | Page                                   | Controller                     |
 |------------------------------------------------------------------|----------------------------------------|--------------------------------|
 | [UC-020 Register Guest](docs/use_cases/UC-020-register-guest.md) | `GET /guests/new`, `POST /guests`      | `RegisterGuestController`      |
-| [UC-021 Find Guest](docs/use_cases/UC-021-find-guest.md)         | `GET /guests`                          | `FindGuestController`          |
+| [UC-021 Find Guest](docs/use_cases/UC-021-find-guest.md)         | `GET /guests` (htmx: the results alone) | `FindGuestController`         |
 | [UC-030 Book Room](docs/use_cases/UC-030-book-room.md)           | `GET /reservations/new`, `POST /reservations` | `BookRoomController`    |
 | [UC-031 Search Reservations](docs/use_cases/UC-031-search-reservations.md) | `GET /reservations`          | `SearchReservationsController` |
 
@@ -35,8 +35,10 @@ is not written yet (E2E scope: test cases only).
 ## Stack
 
 Spring Boot 4.1, Shadleaf 1.1.0, Thymeleaf, Spring Security (form login), Spring Data JPA, Flyway, PostgreSQL —
-recorded for the agents in [`docs/architecture/stack.md`](docs/architecture/stack.md). No htmx: every page is plain
-post/redirect/get, the baseline every Shadleaf page must meet. No Node in the build.
+recorded for the agents in [`docs/architecture/stack.md`](docs/architecture/stack.md). Every page is plain
+post/redirect/get, the baseline every Shadleaf page must meet. htmx 4 (from its WebJar, with htmx-spring-boot) speeds
+up one page, as NFR-005 asks: the guest search updates the results while the agent types, and its sort and page links
+swap only the table. No Node in the build.
 
 ## Run
 

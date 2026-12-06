@@ -9,14 +9,14 @@ column from the integration layer up, and `/use-case-coverage` searches for the 
 
 ## Layers
 
-| Layer       | Technology        | Skill            | Test skill           | Location                                  |
-|-------------|-------------------|------------------|----------------------|-------------------------------------------|
-| Migration   | Flyway            | flyway-schema    | –                    | `src/main/resources/db/migration`         |
-| Persistence | Spring Data JPA   | jpa-persistence  | jpa-persistence-test | `com.example.hotel.<feature>`             |
-| Service     | Spring Boot 4     | spring-service   | spring-service-test  | `com.example.hotel.<feature>`             |
-| API         | –                 | –                | –                    | –                                         |
-| UI          | Shadleaf 1.1      | shadleaf-ui      | shadleaf-ui-test     | `com.example.hotel.<feature>.ui`, `src/main/resources/templates/<feature>` |
-| E2E         | Playwright        | –                | playwright-e2e-test  | `e2e/`                                    |
+| Layer       | Technology           | Skill            | Test skill           | Location                                  |
+|-------------|----------------------|------------------|----------------------|-------------------------------------------|
+| Migration   | Flyway               | flyway-schema    | –                    | `src/main/resources/db/migration`         |
+| Persistence | Spring Data JPA      | jpa-persistence  | jpa-persistence-test | `com.example.hotel.<feature>`             |
+| Service     | Spring Boot 4        | spring-service   | spring-service-test  | `com.example.hotel.<feature>`             |
+| API         | –                    | –                | –                    | –                                         |
+| UI          | Shadleaf 1.1         | shadleaf-ui      | shadleaf-ui-test     | `com.example.hotel.<feature>.ui`, `src/main/resources/templates/<feature>` |
+| E2E         | Playwright           | –                | playwright-e2e-test  | `e2e/`                                    |
 
 **Integration layer:**
 

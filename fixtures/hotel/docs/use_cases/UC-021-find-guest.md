@@ -9,7 +9,7 @@
 **Trigger:** A guest gives their name at the front desk  
 **Status:** Implemented  
 
-**Requirements:** [FR-005](../requirements.md)
+**Requirements:** [FR-005](../requirements.md), [NFR-005](../requirements.md)
 
 ## Preconditions
 

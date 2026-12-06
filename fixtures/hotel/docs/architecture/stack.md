@@ -9,14 +9,14 @@ column from the integration layer up, and `/use-case-coverage` searches for the 
 
 ## Layers
 
-| Layer       | Technology        | Skill            | Test skill           | Location                                  |
-|-------------|-------------------|------------------|----------------------|-------------------------------------------|
-| Migration   | Flyway            | flyway-schema    | –                    | `src/main/resources/db/migration`         |
-| Persistence | Spring Data JPA   | jpa-persistence  | jpa-persistence-test | `com.example.hotel.<feature>`             |
-| Service     | Spring Boot 4     | spring-service   | spring-service-test  | `com.example.hotel.<feature>`             |
-| API         | –                 | –                | –                    | –                                         |
-| UI          | Shadleaf 1.1      | shadleaf-ui      | shadleaf-ui-test     | `com.example.hotel.<feature>.ui`, `src/main/resources/templates/<feature>` |
-| E2E         | Playwright        | –                | playwright-e2e-test  | `e2e/`                                    |
+| Layer       | Technology           | Skill            | Test skill           | Location                                  |
+|-------------|----------------------|------------------|----------------------|-------------------------------------------|
+| Migration   | Flyway               | flyway-schema    | –                    | `src/main/resources/db/migration`         |
+| Persistence | Spring Data JPA      | jpa-persistence  | jpa-persistence-test | `com.example.hotel.<feature>`             |
+| Service     | Spring Boot 4        | spring-service   | spring-service-test  | `com.example.hotel.<feature>`             |
+| API         | –                    | –                | –                    | –                                         |
+| UI          | Shadleaf 1.1, htmx 4 | shadleaf-ui      | shadleaf-ui-test     | `com.example.hotel.<feature>.ui`, `src/main/resources/templates/<feature>` |
+| E2E         | Playwright           | –                | playwright-e2e-test  | `e2e/`                                    |
 
 **Integration layer:**
 
@@ -42,6 +42,8 @@ layer.
 Flat single Maven module, root package `com.example.hotel`, one package per feature (`com.example.hotel.guest`,
 `com.example.hotel.reservation`); the Spring MVC controllers of the UI layer in the `ui` sub-package of their feature,
 their Thymeleaf templates under `src/main/resources/templates/<feature>/`, the layout under `templates/layout/`.
+The layout loads htmx 4 from its WebJar, and the server side uses htmx-spring-boot (`HtmxRequest`, the `hx:` dialect);
+every page still works without JavaScript, and htmx only speeds up what a requirement asks for.
 Spring Security with form login; the front desk agent has the role `FRONT_DESK`. Tests mirror the packages under
 `src/test/java`; test data is a repeatable Flyway migration per use case in `src/test/resources/db/migration`
 (`R__uc<id>_<slug>.sql`); PostgreSQL runs in Testcontainers (`TestcontainersConfiguration`).

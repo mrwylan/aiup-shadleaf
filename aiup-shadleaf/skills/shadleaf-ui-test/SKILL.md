@@ -131,7 +131,7 @@ everything else; never remove or rename an attribute, other tests use it.
 | Postcondition                      | the persisted state read back through the page that shows it (the list, the edit form), or through the service when no page shows it |
 | Access, when the project secures the page | the actor's role sees the page; without authentication the redirect to the login, an authenticated user without the role `403` |
 | External system unavailable        | the port's fake switched to that flow: the specification's message on the form, never the provider's text |
-| htmx answer (only when the Handover lists one) | with `MockMvcTester` and the `HX-Request: true` header: the fragment alone (no `<html>`), and the `HX-Trigger` header carrying `sl-toast` with the full text |
+| htmx answer (only when the Handover lists one) | with `MockMvcTester` and the `HX-Request: true` header: the fragment alone (no `<html>`), and the `HX-Trigger` header carrying `sl-toast` with the full text when the write stays on the page; with `HX-History-Restore-Request: true` as well, the whole page |
 
 - **Full stack, nothing mocked**: no `@MockitoBean` on a service, port, or repository of the use case's own call chain.
   An external system the use case calls is the exception: its port gets the fake the Test skill of the stack file's

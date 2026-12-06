@@ -20,6 +20,9 @@
     <properties>
         <java.version>21</java.version>
         <shadleaf.version>1.1.0</shadleaf.version>
+        <htmx-spring-boot.version>6.0.1</htmx-spring-boot.version>
+        <!-- htmx itself, pinned: the WebJar serves it from the application's own origin and needs no Node. -->
+        <htmx.version>4.0.1</htmx.version>
     </properties>
 
     <dependencies>
@@ -64,6 +67,21 @@
             <groupId>io.github.wimdeblauwe</groupId>
             <artifactId>shadleaf-spring-boot-starter</artifactId>
             <version>${shadleaf.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.wimdeblauwe</groupId>
+            <artifactId>htmx-spring-boot-thymeleaf</artifactId>
+            <version>${htmx-spring-boot.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.webjars.npm</groupId>
+            <artifactId>htmx.org</artifactId>
+            <version>${htmx.version}</version>
+        </dependency>
+        <dependency>
+            <!-- Lets the layout leave the version out of /webjars/ URLs; this pom is the only place it is written. -->
+            <groupId>org.webjars</groupId>
+            <artifactId>webjars-locator-lite</artifactId>
         </dependency>
 
         <dependency>

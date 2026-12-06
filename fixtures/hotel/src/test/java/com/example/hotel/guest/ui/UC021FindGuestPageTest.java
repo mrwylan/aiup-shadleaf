@@ -20,6 +20,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import com.example.hotel.TestcontainersConfiguration;
 import com.example.hotel.usecase.UseCase;
@@ -32,6 +33,9 @@ class UC021FindGuestPageTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    @Autowired
+    MockMvcTester mvc;
 
     WebClient webClient;
 
@@ -61,6 +65,26 @@ class UC021FindGuestPageTest {
     @UseCase(id = "UC-021", scenario = "A1: No Guest Found")
     void shows_no_guests_found_when_no_last_name_starts_with_the_text() throws IOException {
         assertThat(rows(search("Zz"))).containsExactly("No guests found");
+    }
+
+    @Test
+    @UseCase(id = "UC-021")
+    void answers_an_htmx_search_with_the_results_alone() {
+        assertThat(mvc.get().uri("/guests?lastName=Ber").header("HX-Request", "true"))
+                .hasStatusOk()
+                .bodyText()
+                .contains("id=\"guest-results\"", "anna.berger@example.com")
+                .doesNotContain("<html", "id=\"guest-search\"", "rossi");
+    }
+
+    @Test
+    @UseCase(id = "UC-021")
+    void answers_back_and_forward_with_the_whole_page() {
+        assertThat(mvc.get().uri("/guests?lastName=Ber").header("HX-Request", "true")
+                .header("HX-History-Restore-Request", "true"))
+                .hasStatusOk()
+                .bodyText()
+                .contains("<html", "id=\"guest-search\"", "anna.berger@example.com");
     }
 
     private HtmlPage search(String lastName) throws IOException {

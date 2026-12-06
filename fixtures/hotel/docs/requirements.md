@@ -14,3 +14,4 @@
 | ID      | Title                 | Requirement                                                                                             | Category    | Priority | Status      |
 |---------|-----------------------|---------------------------------------------------------------------------------------------------------|-------------|----------|-------------|
 | NFR-004 | Arrival List Response | The arrival list of a period with up to 500 reservations is shown within 1 second for 95% of requests. | Performance | High     | Implemented |
+| NFR-005 | Search As You Type    | The Guests view updates the list while the agent types a last name, without reloading the page.        | Usability   | Medium   | Implemented |

@@ -214,10 +214,19 @@ the layout); adding them is a new dependency, asked first. Shadleaf itself ships
 
 - **Ask for the page's own URL.** A search, sort, or page link requests the same `GET /persons?…` the plain page uses,
   with `hx-select` picking the results; never an endpoint of its own such as `/persons/table`.
+- **Swap the results, keep the search field.** The search form stays outside the swapped element, so the field keeps
+  the focus and what the actor typed; the results' wrapper carries an id and `th:fragment`. htmx 4 inherits only what
+  says so: the wrapper's `hx-boost`, `hx-target`, `hx-select`, and `hx-swap` take `:inherited`, or its sort and page
+  links stay plain links.
 - **Fragment or whole page.** The handler takes `HtmxRequest` and returns the fragment only when the request wants
-  one: an htmx request that is no history restore and no boosted page load. Everything else gets the whole page.
-- **Writes.** `hx:post` next to `th:action` on the same form, `hx-target` on the fragment's own wrapper; a valid htmx
-  submit answers with the confirmation (a toast through `HX-Trigger`, the updated fragment), not a redirect.
+  one: an htmx request that is no history restore and no boosted page load (`HX-Target` null, `body`, or `body#…`; the
+  check in the worked example). Everything else gets the whole page: htmx 4 asks the server again on back and forward.
+- **Without JavaScript nothing changes.** `th:action`, `method`, the submit button, and every link stay; htmx
+  attributes are added next to them, never instead of them.
+- **Writes.** `hx:post` next to `th:action` on the same form, `hx-target` on the fragment's own wrapper. A form on a
+  page of its own answers a valid htmx submit with `redirect:htmx:` and the toast as flash attribute, as without
+  htmx; a write that stays on the page (a row changed in place, a dialog) answers with the updated fragment and the
+  toast through `HX-Trigger`. Never both: the redirect loads another page, and the toast goes with the old one.
 - **Dialogs from the server.** A button fetches `<sl:dialog … open>` into an empty `#modal-root` of the layout; the
   form in it swaps only itself while it has errors, and a valid save closes it with `HX-Trigger: sl-dialog-close`.
 - **Never morph** a region holding an `sl:combobox`, `sl:select`, `sl:calendar`, or `sl:date-picker`; swap it with
