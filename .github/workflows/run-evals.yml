@@ -41,6 +41,7 @@ on:
         description: with-without also runs every scenario without the plugin (about half the cost again)
         required: true
         type: choice
+        default: with-without
         options:
           - with-without
           - none
