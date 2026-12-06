@@ -28,6 +28,23 @@ UC-020 (its controller, its template, the Register button of the Guests view, it
 set back to `Approved`. The input is therefore a real project that compiles and passes its tests, and the agent's work
 can be dropped back in and rendered.
 
+## Running them
+
+The workflow **Run evals** (`.github/workflows/run-evals.yml`) runs the scenarios with `claude plugin eval`, started
+by hand: Actions → Run evals → Run workflow, or `gh workflow run run-evals.yml`. It needs the repository secret
+`CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY`.
+
+1. It builds the overlay (`scripts/build-overlay.sh`): the marketplace at `upstream_ref`, with aiup-shadleaf and these
+   scenarios in it, so `aiup-core`, `aiup-spring-boot`, and the eval tooling are the marketplace's own.
+2. The upstream converter turns the scenarios into cases; `claude plugin eval` runs each, with the plugin and, with
+   `ablation: with-without`, without it; `check_plugin_eval_result.py` decides on the result (`min_score`).
+3. The render check (`scripts/render-check-runs.sh`) runs `mvn verify` in every run's workspace: the input's tests
+   and `RenderSmokeTest`, which renders every page, the agent's new ones included. A run with the plugin whose
+   project does not build fails the job; runs without it are reported.
+
+The artifact `eval-aiup-shadleaf-<n>` holds `eval-result.json`, `eval-report.html`, and every run's trace and
+workspace. The job summary shows the scores and the render check.
+
 ## Checks
 
 | Check                                         | What it ensures                                                                       |

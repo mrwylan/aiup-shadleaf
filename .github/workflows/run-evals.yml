@@ -1,0 +1,162 @@
+name: Run evals
+
+# Runs the eval scenarios of aiup-shadleaf (evals/aiup-shadleaf/) with `claude plugin eval`, with and without the
+# plugin, as the AI Unified Process marketplace runs its own (its workflow run-evals.yml, docs/evals.md). Started by
+# hand only: every case is a full agent run and costs money.
+#
+# 1. The overlay: a clone of the marketplace with aiup-shadleaf and its scenarios in it (scripts/build-overlay.sh), so
+#    the upstream converter, eval checks, and aiup-core and aiup-spring-boot are those of the marketplace.
+# 2. The upstream converter turns the scenarios into cases; `claude plugin eval` runs them; the upstream check decides
+#    on the result, because a run that hung until its timeout ends with exit 0.
+# 3. The render check builds what every run left behind (scripts/render-check-runs.sh): the graders read files, the
+#    build tells whether the pages render.
+#
+# Needs the repository secret CLAUDE_CODE_OAUTH_TOKEN (a Claude subscription, from `claude setup-token`) or
+# ANTHROPIC_API_KEY (API billing).
+
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: Scenario name glob, e.g. shadleaf-ui-* (empty runs every scenario)
+        required: false
+        default: ""
+      runs:
+        description: Runs per scenario and arm
+        required: true
+        default: "1"
+      min_score:
+        description: Lowest score with the plugin a scenario may reach (0 to 1)
+        required: true
+        default: "0.8"
+      max_cost_usd:
+        description: Cost ceiling in USD; no new run starts once it is reached
+        required: true
+        default: "10"
+      model:
+        description: Model of the agent under test
+        required: true
+        default: claude-opus-5-5
+      ablation:
+        description: with-without also runs every scenario without the plugin (about half the cost again)
+        required: true
+        type: choice
+        options:
+          - with-without
+          - none
+      upstream_ref:
+        description: Branch or tag of the AI Unified Process marketplace to run against
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: run-evals
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      OVERLAY: ${{ github.workspace }}/build/overlay
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # The render check builds every run's project; Testcontainers uses the runner's Docker.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # As upstream: granting Bash makes every command run in Claude Code's OS sandbox, which needs bubblewrap and
+      # socat, and Ubuntu's AppArmor profile for bubblewrap has to go (anthropics/claude-code#101946). Safe on a
+      # throwaway runner. A broken sandbox stops the job before it costs money.
+      - name: Install Claude Code and the sandbox
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          profile=/etc/apparmor.d/bwrap-userns-restrict
+          if [ -f "$profile" ]; then sudo apparmor_parser -R "$profile" || true; fi
+          if ! bwrap --ro-bind / / --dev /dev --proc /proc --unshare-user --unshare-pid --unshare-net --cap-drop ALL \
+              unshare --user --map-current-user --pid --mount --fork true; then
+            echo "::error::Claude Code's sandbox cannot start on this runner; every shell command of the agents would fail."
+            exit 1
+          fi
+          npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.330
+          claude --version
+
+      - name: Build the overlay
+        env:
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+        run: bash scripts/build-overlay.sh "$OVERLAY"
+
+      - name: Generate the cases
+        working-directory: ${{ env.OVERLAY }}
+        run: python3 scripts/tessl_to_plugin_evals.py aiup-shadleaf
+
+      # Runs against the overlay root: every plugin a case loads must lie under the eval target. -j 1, as upstream,
+      # because parallel runs hung in API retries. The exit code is kept for the check below, which decides.
+      - name: Run the evals
+        working-directory: ${{ env.OVERLAY }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CASES: ${{ inputs.cases }}
+          RUNS: ${{ inputs.runs }}
+          MIN_SCORE: ${{ inputs.min_score }}
+          MAX_COST_USD: ${{ inputs.max_cost_usd }}
+          MODEL: ${{ inputs.model }}
+          ABLATION: ${{ inputs.ablation }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+            echo "::error::Set the repository secret CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY."
+            exit 1
+          fi
+          set +e
+          case_filter=()
+          if [[ -n $CASES ]]; then case_filter=(--case "$CASES"); fi
+          claude plugin eval . --eval-dir build/plugin-evals/aiup-shadleaf/evals "${case_filter[@]}" \
+            --scaffold --trust-plugin --allow-tools Write Edit Bash \
+            --runs "$RUNS" -j 1 --threshold "$MIN_SCORE" --ablation "$ABLATION" \
+            --model "$MODEL" --judge-model claude-haiku-5-5 \
+            --max-cost-usd "$MAX_COST_USD" --no-publish --keep-temp \
+            --json build/eval-result.json --report build/eval-report.html
+          echo "claude plugin eval exited $?"
+
+      - name: Check the result
+        working-directory: ${{ env.OVERLAY }}
+        env:
+          MIN_SCORE: ${{ inputs.min_score }}
+        run: python3 scripts/check_plugin_eval_result.py build/eval-result.json --min-score "$MIN_SCORE"
+
+      - name: Collect the runs
+        if: always()
+        working-directory: ${{ env.OVERLAY }}
+        run: python3 scripts/collect_plugin_eval_runs.py build/eval-result.json build/runs
+
+      - name: Render check
+        if: always()
+        working-directory: ${{ env.OVERLAY }}
+        run: bash "$GITHUB_WORKSPACE/scripts/render-check-runs.sh" build/runs
+
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-aiup-shadleaf-${{ github.run_number }}
+          path: |
+            build/overlay/build/eval-result.json
+            build/overlay/build/eval-report.html
+            build/overlay/build/runs/
+          if-no-files-found: warn

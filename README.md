@@ -68,6 +68,8 @@ aiup-shadleaf/                    # the plugin, laid out exactly as in the upstr
 evals/aiup-shadleaf/              # eval scenarios, inputs generated from the demo app
 fixtures/hotel/                   # demo app and source of the eval fixtures: hotel front desk, 4 use cases
 scripts/check-against-upstream.sh # runs the marketplace's own checks against this plugin
+scripts/build-overlay.sh          # the marketplace with this plugin in it, for the checks and the evals
+scripts/render-check-runs.sh      # second eval stage: builds every run's project and renders its pages
 PRIVACY.md                        # privacy policy (plugin.json privacyPolicyUrl)
 ```
 
@@ -114,7 +116,8 @@ Agreed with the marketplace maintainer in
    column to `layer.md`, name the comment syntax in both `markers.md`, add a "Without a Service Layer" section to
    `shadleaf-ui`, and settle the E2E test skill for Shadleaf projects.
 3. **Evals.** The scenarios in [`evals/aiup-shadleaf`](evals/aiup-shadleaf/README.md): the first is written, three
-   are planned; a workflow runs them with `claude plugin eval`.
+   are planned. The workflow **Run evals** runs them with `claude plugin eval`, with and without the plugin, and
+   builds every run's project to check that its pages render.
 4. **Adoption.** Once Shadleaf 1.x has proven stable and the evals exist, the plugin moves into the marketplace with
    its rows in the layer catalog, the publish matrix, and the paths filter.
 

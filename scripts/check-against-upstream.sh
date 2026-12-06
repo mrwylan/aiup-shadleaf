@@ -15,23 +15,10 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-upstream=${UPSTREAM:-https://github.com/AI-Unified-Process/marketplace.git}
-ref=${UPSTREAM_REF:-main}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-if [ -n "${UPSTREAM_DIR:-}" ]; then
-  cp -r "$UPSTREAM_DIR" "$work/marketplace"
-else
-  git clone --quiet --depth 1 --branch "$ref" "$upstream" "$work/marketplace"
-fi
-echo "Upstream: $(git -C "$work/marketplace" log -1 --format='%h %cs %s' 2>/dev/null || echo "$UPSTREAM_DIR")"
-
-rm -rf "$work/marketplace/aiup-shadleaf" "$work/marketplace/evals/aiup-shadleaf"
-cp -r "$root/aiup-shadleaf" "$work/marketplace/aiup-shadleaf"
-mkdir -p "$work/marketplace/evals"
-cp -r "$root/evals/aiup-shadleaf" "$work/marketplace/evals/aiup-shadleaf"
-python3 "$root/scripts/overlay_upstream.py" "$work/marketplace"
+bash "$root/scripts/build-overlay.sh" "$work/marketplace"
 
 cd "$work/marketplace"
 fail=0
