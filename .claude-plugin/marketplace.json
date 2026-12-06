@@ -2,7 +2,7 @@
   "name": "aiup-shadleaf-marketplace",
   "description": "AI Unified Process layer plugin: a Shadleaf UI layer (Spring MVC, Thymeleaf, sl:* components) for projects built with the AI Unified Process marketplace",
   "owner": {
-    "name": "Jakob",
+    "name": "Jakob Albrecht",
     "url": "https://github.com/mrwylan"
   },
   "plugins": [

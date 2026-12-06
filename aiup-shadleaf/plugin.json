@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "AI Unified Process UI layer with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, and in-process page tests",
   "author": {
-    "name": "Jakob",
+    "name": "Jakob Albrecht",
     "url": "https://github.com/mrwylan"
   },
   "homepage": "https://github.com/mrwylan/aiup-shadleaf",
