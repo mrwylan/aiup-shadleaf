@@ -83,6 +83,23 @@ workspace. The job summary shows the scores and the render check.
   shows where the existing code teaches nothing: the Handover, field errors for an alternative flow, honesty about
   what was not verified. A scenario without pages to imitate would measure it better.
 
+**2026-12-06**, upstream `abbd23e`, Claude Code 2.1.330, `claude-opus-5-5`, one run per arm, with the Context7 mock
+(11 minutes, $2.17):
+
+| Scenario                       | With the plugin | Without | Δ     | Render check (with / without) |
+|--------------------------------|-----------------|---------|-------|-------------------------------|
+| `shadleaf-ui-htmx-enhancement` | 0.92            | 0.58    | +0.34 | pass / pass                   |
+
+- With the plugin the agent called `aiup-shadleaf:shadleaf-ui` and built what the skill and the Shadleaf guide say,
+  every regex point included. It lost only the Handover (judged FAIL three times): its htmx line followed the skill's
+  template, which did not yet name the requests that get the whole page. The template now does.
+- Without the plugin the page looked right and rendered, and the existing tests passed, yet on htmx 4 it would not
+  work as asked: `hx-boost` without `:inherited` leaves the sort and page links plain links, every htmx request got
+  the fragment (back and forward would show the table alone), no `hx-select` and no `hx-sync`. None of this shows in
+  a build or a page test without JavaScript; this scenario is what catches it.
+- Whether the agent queried the Context7 mock is not in the job log of this run; the render check lists each run's MCP
+  calls from now on.
+
 ## Checks
 
 | Check                                         | What it ensures                                                                       |

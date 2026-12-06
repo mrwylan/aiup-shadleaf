@@ -370,7 +370,9 @@ Handover from shadleaf-ui (UC-001)
 - Dialogs: alert dialog "Confirm Delete" (Delete / Cancel)
 - Messages: toast "Person saved" (step 5); field error on email "Email already registered" (A1); empty table "No persons yet"
 - Element ids: person-table, person-form, person-{id}, person-{id}-actions
-- htmx: GET /persons answers fragment persons/list :: results; POST /persons answers persons/form :: person-form with HX-Trigger sl-toast
+- htmx: GET /persons answers fragment persons/list :: results into #person-results (the whole page for a history
+  restore and a body-boosted link); POST /persons answers persons/form :: person-form while it has errors, else
+  redirect:htmx:/persons with the toast
   (or: htmx: not used)
 - Mockup: docs/mockups/uc-001-persons.png followed (column order, form order); not built: column "Phone" (OQ-012)
 - Calls: PersonService.list(PersonFilter filter, Pageable pageable), save(PersonForm), delete(long)
