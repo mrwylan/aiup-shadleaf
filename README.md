@@ -66,6 +66,7 @@ aiup-shadleaf/                    # the plugin, laid out exactly as in the upstr
     ├── shadleaf-ui/              #   build skill: SKILL.md, references/layer.md, markers.md, worked-example.md
     └── shadleaf-ui-test/         #   test skill: SKILL.md, references/markers.md
 evals/aiup-shadleaf/              # eval scenarios (planned)
+fixtures/hotel/                   # demo app and source of the eval fixtures: hotel front desk, 4 use cases
 scripts/check-against-upstream.sh # runs the marketplace's own checks against this plugin
 PRIVACY.md                        # privacy policy (plugin.json privacyPolicyUrl)
 ```
@@ -89,6 +90,13 @@ bash scripts/check-against-upstream.sh            # the upstream checks: frontma
 `check-against-upstream.sh` clones the marketplace (`UPSTREAM_REF` selects a branch or tag, `UPSTREAM_DIR` an existing
 clone), copies the plugin in, adds the rows an upstream plugin has (marketplace entry, layer catalog row, publish
 matrix), and runs the upstream scripts. It needs `git`, `jq`, and `python3`.
+
+## Demo app
+
+[`fixtures/hotel/`](fixtures/hotel/README.md) is a hotel front desk built with Shadleaf the way the layer skills build
+it: four use cases from specification to tested pages, on Spring Boot 4.1, Spring Data JPA, Flyway, and PostgreSQL.
+Run it with `mvn -f fixtures/hotel/pom.xml spring-boot:test-run` (needs Docker). It is also the source of the eval
+fixtures.
 
 ## Roadmap
 

@@ -34,3 +34,23 @@ jobs:
       - uses: actions/checkout@v6
       - name: Run the upstream checks against aiup-shadleaf
         run: bash scripts/check-against-upstream.sh
+
+  hotel-fixture:
+    name: Hotel demo app (build, page tests, render check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # The page tests run against PostgreSQL in Testcontainers; the runner has Docker.
+      - name: Build, run the page tests and the render check
+        run: mvn -B -ntp -f fixtures/hotel/pom.xml verify
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hotel-test-reports
+          path: fixtures/hotel/target/surefire-reports/

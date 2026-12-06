@@ -16,7 +16,9 @@ outside the [marketplace](https://github.com/AI-Unified-Process/marketplace) unt
   and the marketplace's `CLAUDE.md`: skill structure, Scope, Run Directly, Handover, Markers, DO NOT, Workflow.
 - Never change `aiup-core` behaviour from here. A gap in the core is raised upstream as an issue or pull request.
 - Skills, references, and manifests are written in English.
-- Every Markdown file starts with the copyright header comment; every script carries it as comments.
+- Every Markdown file starts with the copyright header comment; every script carries it as comments. Exception: the
+  files of the demo app's sample project in `fixtures/hotel/` (its `docs/`, sources, and resources) carry none, as in
+  the upstream eval inputs; its README does.
 - A skill links only to files inside its own skill folder (`check-skill-links.sh`); anything else is named, not
   linked.
 - The `@UseCase` annotation block in `shadleaf-ui-test` must stay identical to the one in the upstream layer test
@@ -49,6 +51,13 @@ bash scripts/check-against-upstream.sh
 ```
 
 All three must pass before a commit; CI runs them on every push and weekly against the current upstream `main`.
+
+## The demo app (`fixtures/hotel/`)
+
+A Spring Boot application built the way the layer skills build it, with the hotel use cases of the upstream evals
+(UC-020, UC-021, UC-030, UC-031). It is the demo of the plugin and the source of the eval fixtures, so it follows the
+skills exactly: change a skill's convention and the demo app in the same commit. `mvn -f fixtures/hotel/pom.xml verify`
+must pass (CI job `hotel-fixture`; Docker for Testcontainers).
 
 ## Shadleaf facts the skills rely on
 

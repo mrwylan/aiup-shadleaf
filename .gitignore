@@ -13,3 +13,6 @@ Thumbs.db
 evals/**/target/
 evals/**/node_modules/
 evals/**/runs/
+
+# Build output of the demo app
+fixtures/**/target/
