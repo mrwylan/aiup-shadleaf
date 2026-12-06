@@ -57,3 +57,8 @@ marketplaces before installing it:
 ## MCP servers
 
 Optional; see [rules/mcp-servers.md](rules/mcp-servers.md).
+
+## Privacy
+
+The plugin collects no data; the optional MCP servers are operated by third parties. See the
+[Privacy Policy](https://github.com/mrwylan/aiup-shadleaf/blob/main/PRIVACY.md).

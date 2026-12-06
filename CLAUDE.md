@@ -33,11 +33,18 @@ outside the [marketplace](https://github.com/AI-Unified-Process/marketplace) unt
 - The Tessl names stay `ai-unified-process/aiup-shadleaf`: the upstream checks require that namespace.
 - `mcp.json` mirrors `.mcp.json` with `streamable-http` for `http`.
 
+## Privacy
+
+`PRIVACY.md` lists every recipient of data the plugin causes. A change that adds one — an MCP server, a hook, a script
+that calls a network service, a URL the skills tell the agent to fetch — updates `PRIVACY.md` in the same commit,
+along with `rules/mcp-servers.md` for a server. `plugin.json` keeps `privacyPolicyUrl`, `documentationUrl`, and
+`supportUrl`, and the plugin passes `--profile directory --strict`.
+
 ## Check every change
 
 ```bash
 claude plugin validate --strict .
-claude plugin validate --strict ./aiup-shadleaf
+claude plugin validate --strict --profile directory ./aiup-shadleaf
 bash scripts/check-against-upstream.sh
 ```
 

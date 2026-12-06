@@ -67,6 +67,7 @@ aiup-shadleaf/                    # the plugin, laid out exactly as in the upstr
     └── shadleaf-ui-test/         #   test skill: SKILL.md, references/markers.md
 evals/aiup-shadleaf/              # eval scenarios (planned)
 scripts/check-against-upstream.sh # runs the marketplace's own checks against this plugin
+PRIVACY.md                        # privacy policy (plugin.json privacyPolicyUrl)
 ```
 
 The plugin folder is laid out as an upstream layer plugin, so the adoption is a folder copy plus the rows the
@@ -80,7 +81,7 @@ and check every change with both validations — CI runs them on every push and 
 
 ```bash
 claude plugin validate --strict .                 # the marketplace and the plugin, as Claude Code loads them
-claude plugin validate --strict ./aiup-shadleaf
+claude plugin validate --strict --profile directory ./aiup-shadleaf   # incl. the plugin directory's checks
 bash scripts/check-against-upstream.sh            # the upstream checks: frontmatter, skill links, copyright
                                                   # headers, @UseCase annotation, layer catalog, manifests, paths
 ```
@@ -104,6 +105,11 @@ Agreed with the marketplace maintainer in
 3. **Evals.** The scenarios planned in [`evals/aiup-shadleaf`](evals/aiup-shadleaf/README.md).
 4. **Adoption.** Once Shadleaf 1.x has proven stable and the evals exist, the plugin moves into the marketplace with
    its rows in the layer catalog, the publish matrix, and the paths filter.
+
+## Privacy
+
+The plugin collects no data and runs no code of its own; its two optional MCP servers, Context7 and JavaDocs, are
+operated by third parties. What is sent where, and how to switch it off: [Privacy Policy](PRIVACY.md).
 
 ## License
 

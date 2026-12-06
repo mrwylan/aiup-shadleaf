@@ -18,6 +18,13 @@ advisory only; nothing in these skills hard-requires them.
 | context7 | http | `https://mcp.context7.com/mcp` | `shadleaf-ui` (library "Shadleaf"), `shadleaf-ui-test`                  |
 | JavaDocs | http | `https://www.javadocs.dev/mcp`  | `shadleaf-ui`, `shadleaf-ui-test` (Spring MVC, htmx-spring-boot, HtmlUnit) |
 
+## Privacy
+
+Both servers are run by third parties: Context7 by Upstash, JavaDocs by the open-source project javadoccentral. A
+lookup sends the query the agent formulates (a library, a class, Maven coordinates) to that operator, never the
+project's code. JavaDocs publishes no privacy policy. What is sent and how to switch the servers off: the plugin's
+privacy policy, https://github.com/mrwylan/aiup-shadleaf/blob/main/PRIVACY.md.
+
 ## Configure in Claude Code
 
 Add these to your project's `.mcp.json`:

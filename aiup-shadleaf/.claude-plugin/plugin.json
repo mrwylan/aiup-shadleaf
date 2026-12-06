@@ -30,5 +30,8 @@
     "spring-mvc",
     "htmx",
     "ui-layer"
-  ]
+  ],
+  "documentationUrl": "https://github.com/mrwylan/aiup-shadleaf#readme",
+  "supportUrl": "https://github.com/mrwylan/aiup-shadleaf/issues",
+  "privacyPolicyUrl": "https://github.com/mrwylan/aiup-shadleaf/blob/main/PRIVACY.md"
 }

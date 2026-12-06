@@ -25,7 +25,7 @@ jobs:
       - name: Validate the marketplace and the plugin (strict)
         run: |
           npx --yes @anthropic-ai/claude-code plugin validate --strict .
-          npx --yes @anthropic-ai/claude-code plugin validate --strict ./aiup-shadleaf
+          npx --yes @anthropic-ai/claude-code plugin validate --strict --profile directory ./aiup-shadleaf
 
   upstream:
     name: AI Unified Process marketplace checks
