@@ -233,6 +233,10 @@ the layout); adding them is a new dependency, asked first. Shadleaf itself ships
   `outerHTML` or mark the component `hx-morph-skip`.
 - **htmx 2** has no `<hx-partial>` and no `outerMorph`: no validating while typing, and `HX-Trigger` only, as the
   Shadleaf htmx guide says for htmx 2.
+- **Snippets from the Shadleaf 1.1 docs are htmx 2.** The guides "Tables with htmx" and "Forms with htmx" of 1.1 show
+  htmx 2 markup and say so only at the top of the page, which a documentation search leaves out. On htmx 4 these
+  rules and the worked example win: `:inherited`, the fragment check with `HX-Target: body`, no `hx-history`. The
+  docs of 1.2 and later are htmx 4.
 
 ## Dialogs and Confirmation
 

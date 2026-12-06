@@ -100,6 +100,14 @@ workspace. The job summary shows the scores and the render check.
 - Whether the agent queried the Context7 mock is not in the job log of this run; the render check lists each run's MCP
   calls from now on.
 
+A second run with the plugin only (5 minutes, $1.54) scored 0.88: the Handover passed with the new template, and the
+agent queried the mock four times (`resolve-library-id` once, `query-docs` three times). It then wrote the results
+element as the snippet of the Shadleaf 1.1 guide "Tables with htmx" has it: `hx-boost="true"` without `:inherited`,
+plus `hx-history="false"` and the null-only `HX-Target` check, all htmx 2. The guide says so at the top of the page,
+which a documentation search does not return. shadleaf-ui now warns that the 1.1 snippets are htmx 2 and that its own
+rules win on htmx 4 (the Shadleaf 1.2 docs are htmx 4). The mock serves the 1.1.0 docs whatever version is asked for;
+the real Context7 serves the latest unless the agent passes the project's version.
+
 ## Checks
 
 | Check                                         | What it ensures                                                                       |
