@@ -59,6 +59,10 @@ A Spring Boot application built the way the layer skills build it, with the hote
 skills exactly: change a skill's convention and the demo app in the same commit. `mvn -f fixtures/hotel/pom.xml verify`
 must pass (CI job `hotel-fixture`; Docker for Testcontainers).
 
+The `inputs/` of the eval scenarios are generated from it: after a change to `fixtures/hotel/`, run
+`python3 scripts/sync_eval_inputs.py` and commit the result; never edit an `inputs/` by hand. A change to a scenario's
+graders or to the demo app's UC-020 UI must keep `node scripts/prove_graders.mjs` passing.
+
 ## Shadleaf facts the skills rely on
 
 - Shadleaf follows semantic versioning since 1.0.0. Its API is the components, props, message keys, and styling hooks;

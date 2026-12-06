@@ -32,8 +32,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Run the upstream checks against aiup-shadleaf
+      - name: Run the upstream checks against aiup-shadleaf and its eval scenarios
         run: bash scripts/check-against-upstream.sh
+      - name: Check that the eval inputs are derived from the demo app
+        run: python3 scripts/sync_eval_inputs.py --check
+      - name: Prove the hand graders on a reference and a bad solution
+        run: node scripts/prove_graders.mjs
 
   hotel-fixture:
     name: Hotel demo app (build, page tests, render check)
@@ -48,9 +52,14 @@ jobs:
       # The page tests run against PostgreSQL in Testcontainers; the runner has Docker.
       - name: Build, run the page tests and the render check
         run: mvn -B -ntp -f fixtures/hotel/pom.xml verify
+      # What the agent starts from must be a green project too.
+      - name: Build and test the input of shadleaf-ui-on-service-handover
+        run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-on-service-handover/inputs/pom.xml verify
       - name: Keep the test reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: hotel-test-reports
-          path: fixtures/hotel/target/surefire-reports/
+          path: |
+            fixtures/hotel/target/surefire-reports/
+            evals/aiup-shadleaf/*/inputs/target/surefire-reports/

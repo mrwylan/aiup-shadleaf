@@ -65,7 +65,7 @@ aiup-shadleaf/                    # the plugin, laid out exactly as in the upstr
 └── skills/
     ├── shadleaf-ui/              #   build skill: SKILL.md, references/layer.md, markers.md, worked-example.md
     └── shadleaf-ui-test/         #   test skill: SKILL.md, references/markers.md
-evals/aiup-shadleaf/              # eval scenarios (planned)
+evals/aiup-shadleaf/              # eval scenarios, inputs generated from the demo app
 fixtures/hotel/                   # demo app and source of the eval fixtures: hotel front desk, 4 use cases
 scripts/check-against-upstream.sh # runs the marketplace's own checks against this plugin
 PRIVACY.md                        # privacy policy (plugin.json privacyPolicyUrl)
@@ -86,6 +86,9 @@ claude plugin validate --strict --profile directory ./aiup-shadleaf   # incl. th
 bash scripts/check-against-upstream.sh            # the upstream checks: frontmatter, skill links, copyright
                                                   # headers, @UseCase annotation, layer catalog, manifests, paths
 ```
+
+For the eval scenarios, also run `python3 scripts/sync_eval_inputs.py --check` and `node scripts/prove_graders.mjs`
+(see [`evals/aiup-shadleaf`](evals/aiup-shadleaf/README.md)).
 
 `check-against-upstream.sh` clones the marketplace (`UPSTREAM_REF` selects a branch or tag, `UPSTREAM_DIR` an existing
 clone), copies the plugin in, adds the rows an upstream plugin has (marketplace entry, layer catalog row, publish
@@ -110,7 +113,8 @@ Agreed with the marketplace maintainer in
 2. **Follow the new aiup-core release here.** Raise the `aiup-core` dependency to that release, add the `Calls`
    column to `layer.md`, name the comment syntax in both `markers.md`, add a "Without a Service Layer" section to
    `shadleaf-ui`, and settle the E2E test skill for Shadleaf projects.
-3. **Evals.** The scenarios planned in [`evals/aiup-shadleaf`](evals/aiup-shadleaf/README.md).
+3. **Evals.** The scenarios in [`evals/aiup-shadleaf`](evals/aiup-shadleaf/README.md): the first is written, three
+   are planned; a workflow runs them with `claude plugin eval`.
 4. **Adoption.** Once Shadleaf 1.x has proven stable and the evals exist, the plugin moves into the marketplace with
    its rows in the layer catalog, the publish matrix, and the paths filter.
 

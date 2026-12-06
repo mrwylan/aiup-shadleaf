@@ -7,6 +7,8 @@
 # copies the plugin in, registers it as an upstream layer plugin would be registered, and runs the upstream
 # scripts. Keeps the plugin ready for adoption into the marketplace (see README, "Roadmap").
 #
+# The eval scenarios in evals/aiup-shadleaf are checked the same way, with the upstream converter.
+#
 # Usage: scripts/check-against-upstream.sh            (upstream main)
 #        UPSTREAM_REF=<branch|tag> scripts/check-against-upstream.sh
 #        UPSTREAM_DIR=<existing clone> scripts/check-against-upstream.sh   (no network; the clone is copied)
@@ -25,8 +27,10 @@ else
 fi
 echo "Upstream: $(git -C "$work/marketplace" log -1 --format='%h %cs %s' 2>/dev/null || echo "$UPSTREAM_DIR")"
 
-rm -rf "$work/marketplace/aiup-shadleaf"
+rm -rf "$work/marketplace/aiup-shadleaf" "$work/marketplace/evals/aiup-shadleaf"
 cp -r "$root/aiup-shadleaf" "$work/marketplace/aiup-shadleaf"
+mkdir -p "$work/marketplace/evals"
+cp -r "$root/evals/aiup-shadleaf" "$work/marketplace/evals/aiup-shadleaf"
 python3 "$root/scripts/overlay_upstream.py" "$work/marketplace"
 
 cd "$work/marketplace"
@@ -45,4 +49,18 @@ for check in check-skill-frontmatter check-skill-links check-copyright-headers c
     fail=1
   fi
 done
+
+# The eval scenarios: the upstream converter validates the hand graders and must write every scenario as a case for
+# claude plugin eval, with the plugin's dependencies loaded.
+scenarios=$(find evals/aiup-shadleaf -mindepth 2 -maxdepth 2 -name task.md | wc -l)
+if output=$(python3 scripts/tessl_to_plugin_evals.py --check 2>&1) &&
+   output=$(python3 scripts/tessl_to_plugin_evals.py aiup-shadleaf --out "$work/plugin-evals" 2>&1) &&
+   printf '%s\n' "$output" | grep -qx "$scenarios scenario(s) written to $work/plugin-evals" &&
+   ! printf '%s\n' "$output" | grep -q "not written"; then
+  echo "PASS: eval scenarios ($scenarios) convert to claude plugin eval cases"
+else
+  echo "FAIL: eval scenarios"
+  printf '%s\n' "$output" | sed 's/^/    /'
+  fail=1
+fi
 exit "$fail"
