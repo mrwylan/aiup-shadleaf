@@ -3,7 +3,7 @@
 ## Problem Description
 
 A hotel application combines layer plugins: Flyway, Spring Data JPA, Spring Boot services, and a server-rendered UI
-with Spring MVC, Thymeleaf, and Shadleaf 1.1. The layers are recorded in `docs/architecture/stack.md`. The use case is
+with Spring MVC, Thymeleaf, and Shadleaf 1.2. The layers are recorded in `docs/architecture/stack.md`. The use case is
 specified at `docs/use_cases/UC-020-register-guest.md`, and the service layer for it is already finished:
 
 ```text

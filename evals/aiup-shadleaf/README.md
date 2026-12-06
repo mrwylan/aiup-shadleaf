@@ -38,8 +38,9 @@ would read no documentation at all. `mocks/context7/` stands in for the plugin's
 - `_tools.json`: the tools `resolve-library-id` and `query-docs` with the descriptions and input schemas of the
   Context7 MCP server's source;
 - `_server.md`: an agent responder that knows three libraries, at the versions the demo app uses, and answers in
-  Context7's format with snippets copied from their documentation: Shadleaf 1.1.0 (the guide for coding agents, the
-  htmx and tables-with-htmx guides, the table, pagination, and query-params pages, and the props of their components),
+  Context7's format with snippets copied from their documentation: Shadleaf 1.2.0 (the guide for coding agents, the
+  htmx, forms-with-htmx, and tables-with-htmx guides, the table, pagination, and query-params pages, and the props of
+  their components),
   htmx-spring-boot 6.0.1 (its README), and htmx 4.0.2 (inheritance, synchronizing, boosting, history). Any other
   library is not found. A query with a credential or a whole file of the project aborts the run: it would leave the
   machine with the real server.

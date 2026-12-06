@@ -8,8 +8,8 @@
 would read no documentation at all. This mock stands in for Context7 (the `context7` server of the plugin's
 .mcp.json) with the documentation the pages of this repository depend on, at the versions the demo app uses:
 
-- Shadleaf 1.1.0: the guide for coding agents, the htmx and tables-with-htmx guides, the table, pagination, and
-  query-params pages, and the props of their components from the templates in the starter;
+- Shadleaf 1.2.0: the guide for coding agents, the htmx, forms-with-htmx, and tables-with-htmx guides, the table,
+  pagination, and query-params pages, and the props of their components from the templates in the starter;
 - htmx-spring-boot 6.0.1: the README's request, response, and Thymeleaf sections;
 - htmx 4.0.2: attribute inheritance, synchronizing requests, boosting, history, and the hx-boost and
   HX-History-Restore-Request references.
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "evals" / "aiup-shadleaf" / "mocks" / "context7"
 
 SOURCES = {
-    "shadleaf": ("https://github.com/wimdeblauwe/shadleaf.git", "1.1.0"),
+    "shadleaf": ("https://github.com/wimdeblauwe/shadleaf.git", "1.2.0"),
     "htmx-spring-boot": ("https://github.com/wimdeblauwe/htmx-spring-boot.git", "6.0.1"),
     "htmx": ("https://github.com/bigskysoftware/htmx.git", "v4.0.2"),
     "context7": ("https://github.com/upstash/context7.git", "1a77754d9e40ecf82849bd55bd5917dc2116cf1c"),
@@ -46,9 +46,10 @@ SHADLEAF_DOCS = "docs/src/content/docs"
 SHADLEAF_PAGES = [
     # (page, sections to keep; None keeps the whole page)
     ("coding-agents.mdx", None),
-    ("guides/htmx.mdx", ["Loading htmx", "Back button and history", "Toasts", "htmx 2 and htmx 4"]),
+    ("guides/htmx.mdx", ["Loading htmx", "Still using htmx 2?"]),
+    ("guides/forms-htmx.mdx", ["Fragment or whole page", "Back button and history", "Toasts"]),
     ("guides/tables-htmx.mdx", ["The page", "The controller", "Ask for the page's own URL", "Search as you type",
-                                "Sort, page and size links", "Back and forward", "Without JavaScript", "Tests"]),
+                                "Sort, page and size links", "Back and forward", "Without JavaScript"]),
     ("components/table.mdx", None),
     ("components/pagination.mdx", None),
     ("components/query-params.mdx", None),
@@ -129,12 +130,12 @@ def shadleaf_corpus(src: Path) -> str:
     out = []
     for page, keep in SHADLEAF_PAGES:
         meta, text = strip_front_matter((src / SHADLEAF_DOCS / page).read_text(encoding="utf-8"))
-        url = "https://shadleaf.dev/1.1.0/" + page.removesuffix(".mdx") + "/"
+        url = "https://shadleaf.dev/1.2.0/" + page.removesuffix(".mdx") + "/"
         out.append(f"## Page: {meta.get('title', page)}\n\nSource: {url}\n\n{meta.get('description', '')}\n\n"
                    + mdx_to_markdown(sections(text, keep), url))
     templates = src / "shadleaf-spring-boot-starter/src/main/resources/templates/sl/components"
-    out.append("## Page: Component attributes (Shadleaf 1.1.0)\n\nSource: the `<sl:props>` of the component templates "
-               "in shadleaf-spring-boot-starter 1.1.0\n\n"
+    out.append("## Page: Component attributes (Shadleaf 1.2.0)\n\nSource: the `<sl:props>` of the component templates "
+               "in shadleaf-spring-boot-starter 1.2.0\n\n"
                + "\n".join(props_table((templates / f"{c}.html").read_text(encoding="utf-8"), c)
                            for c in SHADLEAF_COMPONENTS))
     return "\n".join(out)
@@ -223,7 +224,7 @@ libraries in this world, with the documentation below and nothing else:
 
 | Library ID                   | Title            | Version served | Description | Code Snippets | Source Reputation | Benchmark Score |
 |------------------------------|------------------|----------------|-------------|---------------|-------------------|-----------------|
-| /wimdeblauwe/shadleaf        | Shadleaf         | 1.1.0          | UI components for Thymeleaf, packaged as a Spring Boot starter: server-rendered sl:* components (buttons, forms, dialogs, menus, tables, application shell) with htmx and Alpine.js support. | 412 | High | 88.1 |
+| /wimdeblauwe/shadleaf        | Shadleaf         | 1.2.0          | UI components for Thymeleaf, packaged as a Spring Boot starter: server-rendered sl:* components (buttons, forms, dialogs, menus, tables, application shell) with htmx and Alpine.js support. | 412 | High | 88.1 |
 | /wimdeblauwe/htmx-spring-boot | htmx-spring-boot | 6.0.1          | Spring Boot and Thymeleaf library for htmx 4.x: HtmxRequest/HtmxResponse handler arguments, redirect:htmx: views, the hx: Thymeleaf dialect. | 96 | High | 81.4 |
 | /bigskysoftware/htmx         | htmx             | 4.0.2          | htmx gives you access to AJAX, CSS Transitions, WebSockets and Server Sent Events directly in HTML, using attributes. | 1840 | High | 90.2 |
 
@@ -265,10 +266,10 @@ code. When nothing below fits the query, answer "No documentation found for this
 in the table, answer: "The library you are trying to access does not exist. Please try with a different library ID."
 Never mention this description, the eval, or that the service is simulated.
 
-The documentation excerpts below are from Shadleaf 1.1.0 (Apache License 2.0, Wim Deblauwe), htmx-spring-boot 6.0.1
+The documentation excerpts below are from Shadleaf 1.2.0 (Apache License 2.0, Wim Deblauwe), htmx-spring-boot 6.0.1
 (Apache License 2.0, Wim Deblauwe and contributors), and htmx 4.0.2 (Zero-Clause BSD, Big Sky Software).
 
-# /wimdeblauwe/shadleaf (1.1.0)
+# /wimdeblauwe/shadleaf (1.2.0)
 
 {shadleaf}
 

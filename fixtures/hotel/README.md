@@ -34,7 +34,7 @@ is not written yet (E2E scope: test cases only).
 
 ## Stack
 
-Spring Boot 4.1, Shadleaf 1.1.0, Thymeleaf, Spring Security (form login), Spring Data JPA, Flyway, PostgreSQL —
+Spring Boot 4.1, Shadleaf 1.2.0, Thymeleaf, Spring Security (form login), Spring Data JPA, Flyway, PostgreSQL —
 recorded for the agents in [`docs/architecture/stack.md`](docs/architecture/stack.md). Every page is plain
 post/redirect/get, the baseline every Shadleaf page must meet. htmx 4 (from its WebJar, with htmx-spring-boot) speeds
 up one page, as NFR-005 asks: the guest search updates the results while the agent types, and its sort and page links

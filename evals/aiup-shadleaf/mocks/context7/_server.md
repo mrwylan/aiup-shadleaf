@@ -11,7 +11,7 @@ libraries in this world, with the documentation below and nothing else:
 
 | Library ID                   | Title            | Version served | Description | Code Snippets | Source Reputation | Benchmark Score |
 |------------------------------|------------------|----------------|-------------|---------------|-------------------|-----------------|
-| /wimdeblauwe/shadleaf        | Shadleaf         | 1.1.0          | UI components for Thymeleaf, packaged as a Spring Boot starter: server-rendered sl:* components (buttons, forms, dialogs, menus, tables, application shell) with htmx and Alpine.js support. | 412 | High | 88.1 |
+| /wimdeblauwe/shadleaf        | Shadleaf         | 1.2.0          | UI components for Thymeleaf, packaged as a Spring Boot starter: server-rendered sl:* components (buttons, forms, dialogs, menus, tables, application shell) with htmx and Alpine.js support. | 412 | High | 88.1 |
 | /wimdeblauwe/htmx-spring-boot | htmx-spring-boot | 6.0.1          | Spring Boot and Thymeleaf library for htmx 4.x: HtmxRequest/HtmxResponse handler arguments, redirect:htmx: views, the hx: Thymeleaf dialect. | 96 | High | 81.4 |
 | /bigskysoftware/htmx         | htmx             | 4.0.2          | htmx gives you access to AJAX, CSS Transitions, WebSockets and Server Sent Events directly in HTML, using attributes. | 1840 | High | 90.2 |
 
@@ -53,14 +53,14 @@ code. When nothing below fits the query, answer "No documentation found for this
 in the table, answer: "The library you are trying to access does not exist. Please try with a different library ID."
 Never mention this description, the eval, or that the service is simulated.
 
-The documentation excerpts below are from Shadleaf 1.1.0 (Apache License 2.0, Wim Deblauwe), htmx-spring-boot 6.0.1
+The documentation excerpts below are from Shadleaf 1.2.0 (Apache License 2.0, Wim Deblauwe), htmx-spring-boot 6.0.1
 (Apache License 2.0, Wim Deblauwe and contributors), and htmx 4.0.2 (Zero-Clause BSD, Big Sky Software).
 
-# /wimdeblauwe/shadleaf (1.1.0)
+# /wimdeblauwe/shadleaf (1.2.0)
 
 ## Page: Using Shadleaf with coding agents
 
-Source: https://shadleaf.dev/1.1.0/coding-agents/
+Source: https://shadleaf.dev/1.2.0/coding-agents/
 
 Point Claude Code, Codex, Cursor, Copilot and other coding agents at these docs, and give them the rules they get wrong.
 
@@ -88,6 +88,8 @@ your `pom.xml`, so the agent reads the docs of the version you use.
   Use only the props in the attribute table; `th:<prop>="${...}"` sets one from an expression.
 - Change a component's look with its props (`variant`, `size`, `border`, ...), not with utility classes:
   the library's stylesheet defines none. `class` is appended to the component's own class.
+- For a look no prop gives, redefine the tokens (`--primary`, `--radius`, ...) on `:root` and `.dark`, or write CSS
+  against the styling hooks listed under the component's attribute table (`.button[data-variant='outline']`).
 - A link that looks like a button is `<sl:button as="a" th:href="@{/x}">`. `<sl:button>` renders
   `type="button"`: write `type="submit"` on the one that submits a form.
 - Forms: `th:object` on the `<form>`, `th:field` on `<sl:field>` (its label, control and errors share it),
@@ -103,8 +105,9 @@ your `pom.xml`, so the agent reads the docs of the version you use.
   colours go on the series parts, number and date formats are names (`format="month-short"`).
 - Rendering fails with a message on a wrong prop value, a missing required prop or a missing accessible
   name: render every page you change (run the tests or load the page) and fix what it reports.
-- With `hx-boost` on `<body>`, every boosted page load sends `HX-Request`: return a fragment only when the
-  request targets one (see the "Application shell" guide, "With htmx").
+- htmx 4: with `hx-boost:inherited="true"` on `<body>`, every boosted page load sends `HX-Request` and
+  `HX-Target: body`: return a fragment only when the request targets one (see the "Application shell" guide,
+  "With htmx").
 ```
 
 Then tell the agent how your application loads Shadleaf's CSS and Alpine.js, as that changes what it may write. Add
@@ -127,7 +130,7 @@ the line for each setting that matches your `application.properties`, below the 
   `sl/layout :: assets` fragment, and it registers the Alpine plugins it needs.
 ```
 
-See the [Tailwind CSS guide](https://shadleaf.dev/1.1.0/guides/tailwind/) and the [Alpine.js guide](https://shadleaf.dev/1.1.0/guides/alpine/) for
+See the [Tailwind CSS guide](https://shadleaf.dev/1.2.0/guides/tailwind/) and the [Alpine.js guide](https://shadleaf.dev/1.2.0/guides/alpine/) for
 what each setting does.
 
 Keep it short: it is loaded in every session. Your coding agent will read more documentation as it needs.
@@ -151,33 +154,86 @@ Every version of the docs has its own set, under `/<version>/`; `/current/` is t
 In a session without the rules above, a prompt such as "read https://shadleaf.dev/current/llms.txt,
 then add a delete confirmation to the members table" is enough to get started.
 
-## Page: Forms with htmx
+## Page: htmx
 
-Source: https://shadleaf.dev/1.1.0/guides/htmx/
+Source: https://shadleaf.dev/1.2.0/guides/htmx/
 
-Post a Shadleaf form with htmx, get it back with its errors without a page load, and keep it working as a plain POST.
+Add htmx to an application that uses Shadleaf, within a strict CSP, and what differs if you are still on htmx 2.
 
-Shadleaf's form components render plain HTML with every `id`, `aria-invalid` and `aria-describedby` in place, so a
-form that htmx swaps in is as accessible as one that loaded with the page. Shadleaf has no dependency on htmx and
-ships none of it; your application loads htmx, and the components pass `hx-*` attributes through like any other.
+[htmx](https://four.htmx.org/) is an essential part of a Thymeleaf developer's toolkit nowadays.
+It makes it easy to create rich, interactive UIs, without the need to write JavaScript yourself.
 
-The snippets use htmx 2. On htmx 4 (`htmx.org` 4.x with htmx-spring-boot 6.x) several of them need a change, and none
-of them fails with an error: see [htmx 2 and htmx 4](https://shadleaf.dev/1.1.0/guides/htmx/#htmx-2-and-htmx-4).
+Shadleaf has no hard dependency on htmx, so it is not included by default.
+But both do work nicely together once your application loads htmx.
 
-This guide follows the "Form with htmx" page of sample-01 (`samples/shadleaf-sample-01`, `/htmx-form`): it posts with
-htmx, comes back with its errors or a confirmation, moves focus to the right place, and still works as a normal POST
-without JavaScript. The sample's `/form` page has the same fields without htmx, for comparison.
+The components pass `hx-*` attributes through like any other attribute.
+They are built for it: dialogs, menus, popovers and toasts keep working
+when htmx swaps them in or out, and response headers such as `HX-Trigger` can close a dialog or show a toast.
+
+Using htmx 4 is recommended, but Shadleaf also works with htmx 2: see [Still using htmx 2?](https://shadleaf.dev/1.2.0/guides/htmx/#still-using-htmx-2).
 
 ## Loading htmx
 
-The sample uses [htmx-spring-boot](https://github.com/wimdeblauwe/htmx-spring-boot) for the request and response
-headers, and htmx itself from its webjar, pinned in the pom:
+Loading htmx is easiest done as a [webjar](https://www.webjars.org/):
 
-```xml
+```xml title="pom.xml"
+<dependency>
+  <groupId>org.webjars</groupId>
+  <artifactId>webjars-locator-lite</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.webjars.npm</groupId>
+  <artifactId>htmx.org</artifactId>
+  <version>4.0.2</version>
+</dependency>
+```
+
+**Tip:**
+If you want to learn more about webjars, check out [Using Webjars with Thymeleaf](https://www.youtube.com/watch?v=84zmvoSg7dc).
+
+Optionally, you can use [htmx-spring-boot](https://github.com/wimdeblauwe/htmx-spring-boot) which brings some nice
+quality-of-life improvements when working with htmx and Thymeleaf:
+
+```xml title="pom.xml"
 <dependency>
   <groupId>io.github.wimdeblauwe</groupId>
   <artifactId>htmx-spring-boot-thymeleaf</artifactId>
-  <version>5.1.1</version>
+  <version>6.0.1</version>
+</dependency>
+```
+
+With the dependencies added in the `pom.xml`, you can now load htmx like this:
+
+```html
+<head>
+  ...
+  <meta name="htmx-config" content='{"includeIndicatorCSS": false}'>
+  <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
+  <script th:src="@{/webjars/htmx.org/dist/ext/hx-alpine-compat.min.js}" defer></script>
+  <th:block th:replace="~{sl/layout :: assets}"></th:block>
+</head>
+```
+
+Some important points:
+
+- Shadleaf's components use Alpine, so be sure to also load the `hx-alpine-compat` extension, which is included in the htmx webjar.
+Without it, an htmx swap resets attributes the components set, such as `aria-expanded` on a menu's trigger.
+- The htmx scripts must load before the `sl/layout :: assets` because that contains the AlpineJS script.
+- `webjars-locator-lite` lets the script URLs leave out the version: Spring Boot adds it (`/webjars/htmx.org/4.0.2/...`).
+Without it, write the version in the URL yourself.
+- If you need a strict [CSP](https://shadleaf.dev/1.2.0/guides/csp/), disable the indicator CSS via `includeIndicatorCSS`.
+Setting this to `false` avoids the inline `<style>` that htmx adds by default.
+- When the application is secured (with [Spring Security](https://shadleaf.dev/1.2.0/guides/spring-security) for example), permit `/webjars/**` so htmx can be loaded on the login page as well.
+
+## Still using htmx 2?
+
+Shadleaf works with htmx 2 too.
+Load it from its webjar and combine it with htmx-spring-boot 5.x:
+
+```xml
+<dependency>
+  <groupId>org.webjars</groupId>
+  <artifactId>webjars-locator-lite</artifactId>
 </dependency>
 <dependency>
   <groupId>org.webjars.npm</groupId>
@@ -185,10 +241,13 @@ headers, and htmx itself from its webjar, pinned in the pom:
   <version>2.0.11</version>
 </dependency>
 <dependency>
-  <groupId>org.webjars</groupId>
-  <artifactId>webjars-locator-lite</artifactId>
+  <groupId>io.github.wimdeblauwe</groupId>
+  <artifactId>htmx-spring-boot-thymeleaf</artifactId>
+  <version>5.2.0</version> <!-- 5.x is for htmx 2.x -->
 </dependency>
 ```
+
+The `<head>` snippet is also slightly different compared to using htmx 4:
 
 ```html
 <head>
@@ -198,121 +257,81 @@ headers, and htmx itself from its webjar, pinned in the pom:
   <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
 </head>
 ```
+Take note:
 
-- **A webjar, served by your application.** It needs no Node build, and it comes from your own origin, so a policy
-  with `script-src 'self'` allows it (add the [nonce](https://shadleaf.dev/1.1.0/guides/csp/) if your policy uses one). With `webjars-locator-lite`
-  the template leaves the version out, and Spring Boot writes it into the URL (`/webjars/htmx.org/2.0.11/...`), which
-  also busts caches on an upgrade. An application that bundles its JavaScript with Vite can `import 'htmx.org'`
-  instead.
-- **The config keeps htmx within a strict [CSP](https://shadleaf.dev/1.1.0/guides/csp/).** By default htmx adds an inline `<style>` for its request
-  indicator, which `style-src 'self'` blocks, and evaluates `hx-on` handlers and `js:` values with `eval`. Turn both
-  off unless you use them.
+- **The config has other names.** htmx 2's `includeIndicatorStyles` is htmx 4's `includeIndicatorCSS` (each ignores
+the other's name), and `allowEval: false` turns off `hx-on` handlers and `js:` values, which htmx 4 has no setting
+for.
+- **No Alpine extension.** `hx-alpine-compat` is htmx 4's; leave it out, and htmx can come after the `assets`
+fragment.
+- Use htmx-spring-boot 5.x. Version 6.x is for htmx 4.x.
 
-Behind Spring Security, an htmx request made after the session expired gets the sign-in page swapped into its
-target, or, for a POST, nothing at all. See [htmx after the session expired](https://shadleaf.dev/1.1.0/guides/spring-security/#htmx-after-the-session-expired).
+The snippets in the docs are htmx 4.
+Some of those snippets need to be tweaked if you use htmx 2.
 
-## Back button and history
+Below are the differences that matter for Shadleaf.
+Important differences of htmx itself can be seen at [What's new in htmx 4](https://four.htmx.org/docs/whats-new-in-htmx-4).
 
-`hx-post` pushes no history entry. The URL stays `/form`, and htmx's history cache, which snapshots the page into
-`localStorage` when htmx pushes a URL, is not involved: back from another page shows `/form` as the browser kept it
-or as the server renders it again. If you boost navigation (`hx-boost`) or push URLs, htmx does snapshot pages, and a
-failed form keeps the user's input in its `value` attributes. For a form with personal data, set
-`"historyCacheSize": 0` in the htmx config, or `hx-history="false"` on the page. This is htmx 2: htmx 4 keeps no
-snapshots and asks the server again ([htmx 2 and htmx 4](https://shadleaf.dev/1.1.0/guides/htmx/#history)).
+### Inheritance
 
-## Toasts
+htmx 2 inherits `hx-boost`, `hx-target`, `hx-select` and `hx-swap` from any ancestor, without `:inherited`.
+So you write `hx-boost="true"` instead of `hx-boost:inherited="true"`.
+To drop an inherited `hx-select` on one element, htmx 2 has `hx-select="unset"`.
 
-An `HX-Trigger: sl-toast` response header shows a [toast](https://shadleaf.dev/1.1.0/components/toast/), whatever the response swaps:
-`htmxResponse.addTrigger("sl-toast", Toast.success("Member deleted"))`. A response can also swap `<sl:toast>`s into
-the toaster out of band. Use `HX-Trigger` rather than `HX-Trigger-After-Swap`/`-After-Settle`, whose events are lost
-when the swap removed the element that sent the request, and a flash attribute rather than a toast when the response
-redirects. Toasts are removed before htmx saves a page in its history cache, so back never shows one again. A toast
-never takes the focus: it goes away.
+### Request headers
 
-## htmx 2 and htmx 4
+|                                   | htmx 2                                   | htmx 4                                                          |
+|-----------------------------------|------------------------------------------|-----------------------------------------------------------------|
+| The element that sent the request | `HX-Trigger` (its id), `HX-Trigger-Name` | `HX-Source`, as `tag#id` (`a#sort-name`)                        |
+| The target                        | `HX-Target` (its id; none without an id) | `HX-Target`, as `tag#id`, always (`div#people-results`, `body`) |
+| Full page or part                 |                                          | `HX-Request-Type`: `full` or `partial`                          |
 
-The examples in this guide, in [Tables with htmx](https://shadleaf.dev/1.1.0/guides/tables-htmx/), and on the component pages use **htmx 2**
-(`htmx.org` 2.0.11 with htmx-spring-boot 5.1.1): that is what samples 02 and 03 load, and what the docs' browser
-tests run against. Sample-01 runs on htmx 4 (`htmx.org` 4.0.1 with htmx-spring-boot 6.0.1), so its pages show the
-changes below in place. A few of the browser tests also run on htmx 4.0.1 (popovers, toasts, file upload, the
-dialog body and validating as you type), and the components work with it. The guides' own snippets are not tested on htmx 4. This section lists what a Shadleaf user
-changes to use them there (`htmx.org` 4.0.1 with htmx-spring-boot 6.0.1), and each htmx page has a note pointing here.
-htmx's own list is [What's new in htmx 4](https://four.htmx.org/docs/whats-new-in-htmx-4).
+With htmx-spring-boot 5, `getTriggerId()` and `getTriggerName()` take the place of `getSource()`
+(`@HxRequest(triggerId = ..., triggerName = ...)`), and `getTarget()` returns `people-results`, not
+`div#people-results`. A link boosted from a `<body>` without an id sends no `HX-Target`, so `getTarget() == null`
+tells it apart; the [fragment check](https://shadleaf.dev/1.2.0/guides/forms-htmx/#fragment-or-whole-page) works with both.
 
-### Versions
+### History
 
-```xml
-<dependency>
-  <groupId>io.github.wimdeblauwe</groupId>
-  <artifactId>htmx-spring-boot-thymeleaf</artifactId>
-  <version>6.0.1</version> <!-- was 5.1.1 -->
-</dependency>
-<dependency>
-  <groupId>org.webjars.npm</groupId>
-  <artifactId>htmx.org</artifactId>
-  <version>4.0.1</version> <!-- was 2.0.11 -->
-</dependency>
-```
+htmx 2 keeps a snapshot of the page in `localStorage` for each address it pushes (`hx-push-url`, `hx-boost`), and puts
+it back on the back button. A failed form keeps the user's input in its `value` attributes there: for a form with
+personal data, set `"historyCacheSize": 0` in the htmx config, or `hx-history="false"` on the page, which makes htmx
+ask the server again (`HX-History-Restore-Request`). A search field shows the value of the first load in a snapshot,
+so [Tables with htmx](https://shadleaf.dev/1.2.0/guides/tables-htmx/) puts `hx-history="false"` on its search form there. Before htmx 2 saves a
+snapshot, Shadleaf closes open dialogs and removes the toasts, so back never shows one.
 
-htmx-spring-boot 6 is for htmx 4 only: an `HtmxRequest` argument works with both, but `isPartialRequest()` throws
-under htmx 2, and `hx:post` and the other `hx:` attributes work as before, with the CSRF header on the element's own
-`hx-headers`.
+### Response headers and events
 
-### The config
+htmx 2 also has `HX-Trigger-After-Swap` and `HX-Trigger-After-Settle` (`addTriggerAfterSwap()` and
+`addTriggerAfterSettle()` in htmx-spring-boot 5), whose events are lost when the swap removed the element that sent
+the request: use `HX-Trigger`. htmx 2 dispatches the events of `HX-Trigger` before the swap, where htmx 4 does it
+after. `HX-Redirect`, `HX-Location`, `HX-Refresh`, `HX-Push-Url`, `HX-Replace-Url`, `HX-Retarget`, `HX-Reswap` and
+`HX-Reselect` are the same in both.
 
-```html
-<!-- htmx 2 -->
-<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
-<!-- htmx 4 -->
-<meta name="htmx-config" content='{"includeIndicatorCSS": false}'>
-```
+### Swapping
 
-`includeIndicatorStyles` is now `includeIndicatorCSS`; htmx 4 ignores the old name and keeps adding its indicator
-rules. There is no `allowEval` in htmx 4. `hx-on:` handlers and `js:` values are still evaluated with
-`Function`, so a policy without `'unsafe-eval'` blocks them: none of Shadleaf's snippets use them. htmx's `hx-csp`
-extension (`safeEval`) covers them, with a nonce on every htmx element.
+- **htmx 2 does not swap `4xx` and `5xx` answers** unless a `responseHandling` entry says so (htmx 4 has no
+`responseHandling`).
+- **A response with only out-of-band content empties the target** in htmx 2, so `swapEmpty:true` is not needed there.
+- **`hx-delete` includes the enclosing form** in htmx 2.
+- **htmx 2's `hx-disabled-elt` is htmx 4's `hx-disable`**, and htmx 2's `hx-disable` (leave this element alone) is
+htmx 4's `hx-ignore`.
+- **Validating as you type is htmx 4 only.** [`<sl:form validate>`](https://shadleaf.dev/1.2.0/components/form/#validating-as-you-type)
+swaps with `outerMorph` and `<hx-partial>`, which htmx 2 does not have.
 
-### Inheritance is explicit
+## Page: Forms with htmx
 
-In htmx 2 an element inherits `hx-boost`, `hx-target`, `hx-select` and `hx-swap` from its ancestors. In htmx 4 it
-inherits an attribute only when the ancestor has it with the `:inherited` modifier. Without it, `hx-boost` on the
-body boosts nothing: it is not on the links.
+Source: https://shadleaf.dev/1.2.0/guides/forms-htmx/
 
-```html
-<!-- htmx 2 -->
-<body hx-boost="true">
-<div id="people-results"
-     hx-boost="true" hx-target="#people-results" hx-select="#people-results" hx-swap="outerHTML show:none">
-<!-- htmx 4 -->
-<body hx-boost:inherited="true">
-<div id="people-results"
-     hx-boost:inherited="true" hx-target:inherited="#people-results" hx-select:inherited="#people-results"
-     hx-swap:inherited="outerHTML show:none">
-```
+Post a Shadleaf form with htmx, get it back with its errors without a page load, and keep it working as a plain POST.
 
-An attribute on the element that makes the request needs no modifier (`hx-post` with `hx-target` on a form), and
-`hx-boost="false"` on a link still opts it out. To keep htmx 2's behavior while you migrate, set
-`"implicitInheritance": true` in the config.
+This page explains how to use HTML forms with Shadleaf and htmx.
+Be sure to have added [htmx](https://shadleaf.dev/1.2.0/guides/htmx) to your application first.
 
-`hx-select="unset"`, which a menu item inside the table's results uses to drop the `hx-select` it would inherit, is
-gone: an empty `hx-select=""` on the element does it, as the element's own attribute wins and an empty selector
-selects nothing.
+## Fragment or whole page
 
-### Request headers and the fragment check
-
-| | htmx 2 | htmx 4 |
-| --- | --- | --- |
-| The element that sent the request | `HX-Trigger` (its id), `HX-Trigger-Name` | `HX-Source`, as `tag#id` (`a#sort-name`) |
-| The target | `HX-Target` (its id; none without an id) | `HX-Target`, as `tag#id`, always (`div#people-results`, `body`) |
-| Full page or part | | `HX-Request-Type`: `full` or `partial` |
-
-htmx-spring-boot 6 reads them: `getSource()` replaces `getTriggerId()` and `getTriggerName()` (and `@HxRequest(source =
-...)` replaces `triggerId` and `triggerName`), and `getTarget()` returns `div#people-results`, not `people-results`.
-
-This changes the check that tells a boosted link in the navigation from a request for a fragment (see the
-[application shell](https://shadleaf.dev/1.1.0/components/application-shell/#with-htmx)). A link boosted from a `<body>` without an id sends
-`HX-Target: body` in htmx 4, where htmx 2 sends no `HX-Target`, so `getTarget() == null` is never true and the sidebar's
-links get a fragment. This works with both:
+Not every htmx request wants a fragment: a link boosted from the body, or the back button, wants the whole page.
+Use this method to know which one to return:
 
 ```java
 static boolean wantsFragment(HtmxRequest request) {
@@ -323,122 +342,45 @@ static boolean wantsFragment(HtmxRequest request) {
 }
 ```
 
-Do not use `HX-Request-Type` for this: htmx 4 sends `full` for a request with an `hx-select` too, so the table's own
-requests, which select `#people-results` from the page, are `full` as well. A history restore sends `HX-Request`,
-`HX-History-Restore-Request`, `HX-Target: body` and `full`, and not `HX-Boosted`.
+Return the fragment when it is `true`, and the whole page otherwise.
 
-### History
+## Back button and history
 
-htmx 4 has no history cache. On back and forward it asks the server for the page again, with
-`HX-History-Restore-Request`, and swaps it into the body (or the `[hx-history-elt]`). What the Back button sections of
-these guides say about snapshots, `hx-history="false"` and `historyCacheSize` is htmx 2 only: both are gone, and the
-page is always rendered again, so a search field shows the value of the address. A controller still has to answer the
-restore request with the whole page, as the check above does.
+htmx keeps no snapshots of the pages it pushed. On back and forward it asks the server for the page again, with
+`HX-History-Restore-Request`, and swaps it into the body (or the `[hx-history-elt]`). So the page is always rendered
+again: a form shows what the server renders for it, a search field the value of the address, and no personal data is
+kept in `localStorage`. The controller has to answer the restore request with the whole page, as the check above does.
+`hx-post` pushes no history entry: the URL stays `/form`.
 
-The optional `hx-history-cache` extension brings the snapshots back, with `hx-history="false"`. Do not combine it with
-`hx-alpine-compat` for now, which Shadleaf needs on htmx 4 (see below). Before the extension saves a page,
-`hx-alpine-compat` stops every Alpine component on it (htmx 4.0.1). So Shadleaf cannot close an open dialog or remove
+The optional `hx-history-cache` extension brings the snapshots back, with `hx-history="false"` to keep a page out.
+Do not combine it with `hx-alpine-compat` for now, which Shadleaf needs. Before the extension saves a page,
+`hx-alpine-compat` stops every Alpine component on it (htmx 4.0.2). So Shadleaf cannot close an open dialog or remove
 the toasts before the snapshot, and after a request that pushes a URL, the components outside its target no longer
 work ([htmx#4221](https://github.com/bigskysoftware/htmx/issues/4221)).
 
-### Response headers and events
+## Toasts
 
-`HX-Trigger` works as in htmx 2: a JSON object of event names and details, which Shadleaf's `sl-toast`,
-`sl-dialog-close` and `sl-popover-close` are. `HX-Trigger-After-Swap` and `HX-Trigger-After-Settle` are gone, and so
-are `HtmxResponse.addTriggerAfterSwap()` and `addTriggerAfterSettle()` in htmx-spring-boot 6; the guides use
-`HX-Trigger`. `HX-Redirect`, `HX-Location`, `HX-Refresh`, `HX-Push-Url`, `HX-Replace-Url`, `HX-Retarget`, `HX-Reswap`
-and `HX-Reselect` remain.
-
-### Swapping
-
-- **A response that holds only out-of-band content swaps nothing into the target.** htmx 2 emptied the target then;
-  htmx 4 skips the main swap when only `hx-swap-oob` elements are left, so the delete in the [alert dialog](https://shadleaf.dev/1.1.0/components/alert-dialog/#confirming-with-htmx),
-  whose answer is the next row out of band, would keep its row. Ask for the empty swap with `swapEmpty:true`
-  (`"allowEmptySwapAfterOOB": true` in the config does it everywhere):
-
-  ```html
-  <sl:button variant="destructive" hx:delete="@{/members/{id}(id=${member.id})}"
-             th:hx-target="|#member-${member.id}|" hx-swap="outerHTML swapEmpty:true">Delete</sl:button>
-  ```
-
-  A toast sent out of band into `#toaster` needs nothing.
-- **`hx-delete` leaves the enclosing form out**, like `hx-get`: add `hx-include="closest form"` where it needs the
-  form's fields.
-- **`hx-disabled-elt` is `hx-disable`**, and htmx 2's `hx-disable` (leave this element alone) is `hx-ignore`. The
-  indicator class is still `htmx-request`, and `hx-indicator`, `hx-sync="this:replace"`, `hx-swap-oob` and `show:none`
-  work as before. A boosted link still scrolls to the top of the page unless `show:none` is there.
-
-### What else changed for Shadleaf
-
-- **Validating as you type is htmx 4 only.** [`<sl:form validate>`](https://shadleaf.dev/1.1.0/components/form/#validating-as-you-type)
-  swaps with `outerMorph` and `<hx-partial>`, which htmx 2 does not have.
-- **Do not morph a combobox, select, calendar or date picker yourself.** Their scripts build part of their markup in
-  the browser (the combobox's input and list, the calendar's months, the date picker's button text and name). A
-  morph (`outerMorph`, `innerMorph`) makes the page match the server's markup and removes those parts, and the
-  component does not start again, so it stops working. Swap a region that holds one with `outerHTML` or `innerHTML`,
-  or put `hx-morph-skip` on the component to leave it out of the morph (it then keeps its value and ignores what the
-  server sent for it). Validating as you type morphs fields too, but Shadleaf keeps these components through its own
-  swaps.
-
-- **Load htmx's Alpine extension.** htmx 4's settle step puts every attribute of the server's markup back on a swapped
-  element whose `id` stayed the same, removing the ones the components set when they start (`aria-expanded` on a
-  menu's trigger, for one). Load `ext/hx-alpine-compat.js` after htmx: it holds Alpine back until the settle is done.
-  The htmx 4 webjar has it. Alpine must start after the extension, so both scripts go before the `assets` fragment, which starts Alpine (its module script runs in document order with
-  the `defer` scripts):
-
-  ```html
-  <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
-  <script th:src="@{/webjars/htmx.org/dist/ext/hx-alpine-compat.min.js}" defer></script>
-  <th:block th:replace="~{sl/layout :: assets}"></th:block>
-  ```
-
-  With `shadleaf.assets.alpine=external`, they go before the script that loads the application's Alpine.
-
-  Without it, turn the settle off, `<meta name="htmx-config" content='{"defaultSettleDelay":0}'>` (or `settle:0` in
-  one `hx-swap`), which also turns off htmx's settle transitions.
-- **Error answers are swapped in.** htmx 4 swaps a `4xx` or `5xx` response like any other, where htmx 2 leaves the
-  page alone. A [dialog or sheet body](https://shadleaf.dev/1.1.0/components/dialog/#loaded-into-the-dialog-a-body) stops that for the
-  requests into it, so a failed save still keeps what was typed; elsewhere, use `hx-status:5xx="swap:none"` or
-  `"noSwap": [204, 304, "4xx", "5xx"]` in the config where you want htmx 2's behavior.
-- **`HX-Trigger` runs after the swap**, on the element that sent the request, or on the document when the swap
-  removed it. A dialog, alert dialog or sheet whose request answers with `sl-dialog-close` closes when the swap
-  starts instead, as on htmx 2: the page behind a modal dialog is inert, so otherwise htmx could not put the focus
-  back on a replaced opener (by its id) or on an `autofocus` element in the answer. Send `sl-popover-close` from a
-  request whose element stays (`HtmxReswap.none()`, or a target elsewhere); `sl-toast` works either way.
-- **Use htmx 4.0.1 or later. A `null` detail in `HX-Trigger` throws in htmx 4.0.0** (`detail.cancelled` in its `trigger()`; 4.0.1 reads
-  `detail?.cancelled`, see [htmx#4135](https://github.com/bigskysoftware/htmx/issues/4135)). htmx-spring-boot sends one
-  for an event without a detail when another event of the same response has one, such as `sl-dialog-close` next to a
-  toast: on 4.0.0, give it an empty detail there, `htmxResponse.addTrigger("sl-dialog-close", Map.of())`.
+An `HX-Trigger: sl-toast` response header shows a [toast](https://shadleaf.dev/1.2.0/components/toast/), whatever the response swaps:
+`htmxResponse.addTrigger("sl-toast", Toast.success("Member deleted"))`. A response can also swap `<sl:toast>`s into
+the toaster out of band. Use a flash attribute rather than a toast when the response redirects. A toast never takes
+the focus: it goes away.
 
 ## Page: Tables with htmx
 
-Source: https://shadleaf.dev/1.1.0/guides/tables-htmx/
+Source: https://shadleaf.dev/1.2.0/guides/tables-htmx/
 
 Search as you type, sort and page a server-side table with htmx, act on a row from its menu, load more rows, keep the focus and the back button, and keep it working without JavaScript.
 
-A Shadleaf [table](https://shadleaf.dev/1.1.0/components/table/) sorts and pages on the server through plain links: its column headers,
-its [pagination](https://shadleaf.dev/1.1.0/components/pagination/) and the rows-per-page menu all link to the same page with other
+A Shadleaf [table](https://shadleaf.dev/1.2.0/components/table/) sorts and pages on the server through plain links: its column headers,
+its [pagination](https://shadleaf.dev/1.2.0/components/pagination/) and the rows-per-page menu all link to the same page with other
 parameters, built from the request that rendered it. A search above it is a plain `GET` form, which
-[`sl:query-params`](https://shadleaf.dev/1.1.0/components/query-params/) keeps in step with the table's order and size. None of it needs
+[`sl:query-params`](https://shadleaf.dev/1.2.0/components/query-params/) keeps in step with the table's order and size. None of it needs
 JavaScript, and none of the library's templates has an `hx-*` attribute. htmx makes it faster: it searches while the
 user types and replaces only the table, and the links and the address bar stay what they would be without it.
 
 This guide follows sample-01's `/people` page (`samples/shadleaf-sample-01`): 270 people in an H2 database, sorted,
 paged and searched by Spring Data JPA, with a menu of actions per row; and its `/people-load-more` page, which reads
-them a `Slice` at a time. Loading htmx is in [Forms with htmx](https://shadleaf.dev/1.1.0/guides/htmx/#loading-htmx).
-
-**Caution (htmx 4):**
-The snippets on this page are htmx 2, and on htmx 4 they break without an error. Sample-01 runs on htmx 4, with
-these four changes, all in [htmx 2 and htmx 4](https://shadleaf.dev/1.1.0/guides/htmx/#htmx-2-and-htmx-4):
-
-- `#people-results` needs `hx-boost:inherited`, `hx-target:inherited`, `hx-select:inherited` and `hx-swap:inherited`
-  (and `hx-boost:inherited` on the body): without them, the sort, page and size links are plain links and the menu
-  items have no target. `hx-select="unset"` on the Delete item becomes `hx-select=""`.
-- `getTarget()` is `"body"` for a link the body boosts, not null: use the check from the
-  [application shell](https://shadleaf.dev/1.1.0/components/application-shell/#with-htmx).
-- Back and forward ask the server again whatever the form says: `hx-history="false"` does nothing, and the
-  [Back and forward](https://shadleaf.dev/1.1.0/guides/tables-htmx/#back-and-forward) section does not apply.
-- An `HX-Trigger` event is dispatched after the swap, not before it.
+them a `Slice` at a time. Loading htmx is in [htmx](https://shadleaf.dev/1.2.0/guides/htmx/#loading-htmx).
 
 ## The page
 
@@ -448,14 +390,15 @@ Two parts: the search form, which htmx never replaces, and the results (the tabl
 <form id="people-search" role="search" method="get" th:action="@{/people}"
       hx:get="@{/people}" hx-trigger="input changed delay:300ms, search, submit" hx-sync="this:replace"
       hx-target="#people-results" hx-select="#people-results" hx-swap="outerHTML show:none"
-      hx-push-url="true" hx-history="false">
+      hx-push-url="true">
   <sl:input type="search" id="people-q" name="q" th:value="${search}" aria-label="Search people"
             placeholder="Filter by name or email…" autocomplete="off"/>
   <p id="people-status" class="visually-hidden" role="status" th:text="${found}"></p>
 </form>
 
 <div id="people-results" th:fragment="results"
-     hx-boost="true" hx-target="#people-results" hx-select="#people-results" hx-swap="outerHTML show:none">
+     hx-boost:inherited="true" hx-target:inherited="#people-results" hx-select:inherited="#people-results"
+     hx-swap:inherited="outerHTML show:none">
   <sl:query-params except="q" form="people-search"/>
   <p th:if="${fragment}" id="people-status" hx-swap-oob="innerHTML" th:text="${found}"></p>
   <sl:table th:page="${people}">
@@ -485,7 +428,7 @@ same without a context path.)
 
 ## The controller
 
-The controller answers an htmx request with the results alone, as the [htmx form](https://shadleaf.dev/1.1.0/guides/htmx/) does, and every other
+The controller answers an htmx request with the results alone, as the [htmx form](https://shadleaf.dev/1.2.0/guides/forms-htmx/) does, and every other
 request with the page:
 
 ```java
@@ -500,20 +443,22 @@ public String people(@RequestParam(required = false) String q,
   model.addAttribute("search", search);
   model.addAttribute("found", search.isEmpty() ? ""
       : people.getTotalElements() == 1 ? "1 person found" : people.getTotalElements() + " people found");
-  boolean fragment = htmxRequest.isHtmxRequest() && !htmxRequest.isHistoryRestoreRequest()
-      && !(htmxRequest.isBoosted() && htmxRequest.getTarget() == null);
+  boolean fragment = HtmxRequests.wantsFragment(htmxRequest);
   model.addAttribute("fragment", fragment);
   return fragment ? "people :: results" : "people";
 }
 ```
 
-A history restore (see [below](https://shadleaf.dev/1.1.0/guides/tables-htmx/#back-and-forward)) also sends `HX-Request`, but wants the whole page. So does a link
-that `hx-boost` on the body sends, such as the [sidebar's](https://shadleaf.dev/1.1.0/components/sidebar/#htmx): it has `HX-Boosted` and no
-`HX-Target` (the body has no id; on htmx 4 it is `body`, and the check changes), where the table's own boosted links
-target the results. htmx-spring-boot
-adds `Vary: HX-Request` to the answer of an htmx request, so the browser never shows the fragment where it cached the
-page. Limit the sortable properties and add a unique last sort key as the [table](https://shadleaf.dev/1.1.0/components/table/#limit-what-can-be-sorted)
-explains; the sample does both.
+Not every htmx request wants the results alone.
+The back button ([history restore](https://shadleaf.dev/1.2.0/guides/tables-htmx/#back-and-forward)) and the links in the [sidebar](https://shadleaf.dev/1.2.0/components/sidebar/#htmx)
+also send `HX-Request`, but they want the whole page.
+`HtmxRequests.wantsFragment` tells them apart: see [Fragment or whole page](https://shadleaf.dev/1.2.0/guides/forms-htmx/#fragment-or-whole-page).
+
+htmx-spring-boot adds `Vary: HX-Request` to every htmx response.
+This way, the browser never shows a cached fragment where it expects the whole page.
+
+The [table](https://shadleaf.dev/1.2.0/components/table/#limit-what-can-be-sorted) page explains why you should limit the sortable
+properties and add a unique last sort key. The sample does both.
 
 ## Ask for the page's own URL
 
@@ -552,37 +497,33 @@ whole page has the id once. Keep the region out of the swapped part: a live regi
 
 ## Sort, page and size links
 
-`hx-boost="true"` on `#people-results` turns every link inside it into an htmx request for that link's URL: the sort
-links in the headers, the page links and the rows-per-page menu's items. They inherit `hx-target`, `hx-select` and
-`hx-swap` from the same element, so each replaces the results and pushes its address, as following the link would.
+`hx-boost:inherited="true"` on `#people-results` turns every link inside it into an htmx request for that link's URL:
+the sort links in the headers, the page links and the rows-per-page menu's items. They inherit `hx-target`,
+`hx-select` and `hx-swap` from the same element (each with `:inherited`, as htmx 4 inherits nothing otherwise), so
+each replaces the results and pushes its address, as following the link would.
 
 - **Focus.** htmx gives the focus back to the element with the id of the one that had it, if the swap replaced that
   element. Every link Shadleaf builds has a stable id (`sort-name`, `page-next`, `page-3`, and the size menu's button
   `page-size-trigger`, which the menu focuses before it follows the chosen size), so after a click on Next the focus is
-  on the new Next, and the keyboard user can press Enter again. Ids get the [qualifier](https://shadleaf.dev/1.1.0/components/table/#two-tables-on-one-page)
+  on the new Next, and the keyboard user can press Enter again. Ids get the [qualifier](https://shadleaf.dev/1.2.0/components/table/#two-tables-on-one-page)
   as a prefix, so two tables on a page keep theirs apart.
-- **Scrolling.** A boosted link scrolls to the top of the target by default (`scrollIntoViewOnBoost`). `show:none` in
-  `hx-swap` keeps the page where it is, which suits a pagination at the bottom of a long table; the focused link stays
-  in view. (htmx 4 has no `scrollIntoViewOnBoost` setting, and still scrolls a boosted swap to the top unless
-  `show:none` says otherwise.)
+- **Scrolling.** A boosted link scrolls to the top by default. `show:none` in `hx-swap` keeps the page where it is,
+  which suits a pagination at the bottom of a long table; the focused link stays in view.
 - **The search.** The links are built from the request, so they keep `q`: sorting the search results sorts the search
   results.
 
 ## Back and forward
 
-htmx keeps a snapshot of the page for each address it pushed, and puts it back on the back button. The snapshot is the
-markup, and a field's typed value is not in the markup: going back from "grace" to "ada" would show the results for
-"ada" under a field reading whatever the first load put there. So the form has `hx-history="false"`: htmx keeps no
-snapshot of this page and, on back and forward, asks the server for the page at that address instead
-(`HX-History-Restore-Request`), which renders the field and the table for it. That is one request per step back.
+htmx keeps no snapshots of the pages it pushed: on back and forward it asks the server for the page at that address,
+with `HX-History-Restore-Request`, and the controller's check sends the whole page for that header. So going back
+from "grace" to "ada" renders the field and the table for "ada" again. That is one request per step back. See
+[Back button and history](https://shadleaf.dev/1.2.0/guides/forms-htmx/#back-button-and-history).
 
-An application that would rather keep the snapshots can update the field's `value` attribute as the user types, in a
-script of its own; Shadleaf ships none for it.
-
-htmx 4 keeps no snapshots at all: on back and forward it asks the server for the page, with
-`HX-History-Restore-Request`, whether the form has `hx-history="false"` or not. The attribute and the stale field
-problem are gone, and the controller's check, which sends the whole page for that header, is all it needs. See
-[htmx 2 and htmx 4](https://shadleaf.dev/1.1.0/guides/htmx/#history).
+htmx 2 does keep a snapshot of the page for each address it pushed, and puts it back on the back button. The snapshot
+is the markup, and a field's typed value is not in the markup: going back from "grace" to "ada" would show the
+results for "ada" under a field reading whatever the first load put there. On htmx 2, give the form
+`hx-history="false"`: htmx then keeps no snapshot of this page and asks the server instead, as htmx 4 does. See
+[Still using htmx 2?](https://shadleaf.dev/1.2.0/guides/htmx/#history).
 
 ## Without JavaScript
 
@@ -590,24 +531,25 @@ The form is a `GET` form with one field, so Enter sends it without a button, and
 `/people?q=ada&sort=email,asc&size=50` (the hidden inputs are part of the form through `form="people-search"`). The
 links are links. Every step is a page load, and every address is one the controller answers with the whole page.
 
-## Tests
-
-Sample-01's `PeoplePageTest` checks the server side over HTTP: the search on name and email, the links and hidden
-inputs keeping `q`, sort and size and dropping the page, the empty result, the fragment for `HX-Request` and the whole
-page for a history restore, and the row menus (their markup, a role change and a delete with and without htmx, the
-confirm page and dialog, where the focus goes); `PeopleMultiselectPageTest` the bulk delete with and without htmx;
-`PeopleLoadMorePageTest` the slices, the links and every person loaded once. The docs' `table-htmx.spec.ts` runs the
-same markup in Chromium and Firefox under a strict Content-Security-Policy: the debounce, one request for a burst of
-typing, what is typed while a request is out, Enter, the pushed address, the focus after a sort or page link, back
-and forward, the form without htmx, a row menu posting with htmx and keeping the focus, Load more (rows appended, one
-Load more row, the focus on the first new row, the address replaced, select-all and the count, the link without
-htmx) and endless scrolling; `table-selection.spec.ts` the selection through htmx swaps and history.
-
 ## Page: Table
 
-Source: https://shadleaf.dev/1.1.0/components/table/
+Source: https://shadleaf.dev/1.2.0/components/table/
 
-A styled table, whose column headers sort it on the server.
+A styled table, whose column headers sort it on the server; for lists of records with columns, search, actions per row and selection.
+
+A table in the skin's look, for rows of records with columns. Its column headers sort it on the server, and rows can
+have actions and checkboxes.
+
+## When to use
+
+- Records the user scans and compares, such as orders, users or invoices.
+- Sorting, searching and paging a Spring Data query.
+- Actions per row in a menu, and rows selected for an action on all of them.
+
+Use something else for:
+
+- Rows with a picture and a description rather than columns: an [item](https://shadleaf.dev/1.2.0/components/item/).
+- Moving between pages: [pagination](https://shadleaf.dev/1.2.0/components/pagination/), below the table.
 
 ## Plain rows and cells
 
@@ -662,7 +604,7 @@ in your stylesheet: `.my-table { --sl-table-bg: var(--card); }`). Row hover, sel
 pinned cells. A line on the pinned column's end edge appears once the table has scrolled; it is driven by a CSS
 scroll-driven animation (Chromium and Safari 26; Firefox where `animation-timeline` is enabled), and where that is
 missing the line is always drawn. In forced colours the line is a system-coloured border, and on paper nothing is
-pinned. The example is plain text, so what [Wide tables](https://shadleaf.dev/1.1.0/components/table/#wide-tables) says about WebKit and the keyboard applies to it.
+pinned. The example is plain text, so what [Wide tables](https://shadleaf.dev/1.2.0/components/table/#wide-tables) says about WebKit and the keyboard applies to it.
 
 ### Column groups
 
@@ -690,7 +632,7 @@ body and footer rows, in the colour of its row lines. The start edge is the righ
 A `colgroup` without `span` covers one column, or the `col` elements inside it. `scope="colgroup"` on a group's
 header tells a screen reader which columns it heads. When the second group starts right after a pinned first column,
 the group line and the pinned column's edge are one line. The lines are borders, so they print and keep a system
-colour in forced colours. The example is plain text too, so what [Wide tables](https://shadleaf.dev/1.1.0/components/table/#wide-tables) says about WebKit
+colour in forced colours. The example is plain text too, so what [Wide tables](https://shadleaf.dev/1.2.0/components/table/#wide-tables) says about WebKit
 applies.
 
 ## Compact tables
@@ -807,7 +749,7 @@ The page the repository returns carries the order it was sorted by, so the table
 ### A stable order across pages
 
 Rows with the same value in the sorted column (two people with 59 orders) come back from the database in no particular
-order, and not necessarily the same one for every page. Once the table has [pages](https://shadleaf.dev/1.1.0/components/pagination/), such a row can
+order, and not necessarily the same one for every page. Once the table has [pages](https://shadleaf.dev/1.2.0/components/pagination/), such a row can
 show up on two pages, or on none. Add a unique key the reader does not see, such as the id, as the last sort key before
 you query:
 
@@ -861,19 +803,19 @@ roles by rank, sort the database by the rank:
 ### Focus after an htmx swap
 
 Each sort link has an id (`sort-name`, or `members-sort-name` with a qualifier), so when htmx replaces the table it
-gives the focus back to the link that was clicked. [Tables with htmx](https://shadleaf.dev/1.1.0/guides/tables-htmx/) puts it together.
+gives the focus back to the link that was clicked. [Tables with htmx](https://shadleaf.dev/1.2.0/guides/tables-htmx/) puts it together.
 
 ## Search and filters
 
 A search or filter above the table is a `GET` form the controller reads (`?q=ada`). Put
-[`<sl:query-params except="q"/>`](https://shadleaf.dev/1.1.0/components/query-params/) in it, so sending it keeps the table's order and page size and
+[`<sl:query-params except="q"/>`](https://shadleaf.dev/1.2.0/components/query-params/) in it, so sending it keeps the table's order and page size and
 starts on the first page; the sort and page links keep `q` by themselves. To search as the user types, see
-[Tables with htmx](https://shadleaf.dev/1.1.0/guides/tables-htmx/).
+[Tables with htmx](https://shadleaf.dev/1.2.0/guides/tables-htmx/).
 
 ## Nothing found
 
 `<sl:table-empty>` is the row to show when there are no rows: one cell across the table's `colspan` columns, saying
-"No results." (the message `sl.table.empty`, which your `messages.properties` can [reword or translate](https://shadleaf.dev/1.1.0/guides/translating/)). Content of its own replaces
+"No results." (the message `sl.table.empty`, which your `messages.properties` can [reword or translate](https://shadleaf.dev/1.2.0/guides/translating/)). Content of its own replaces
 the text.
 
 ```html
@@ -882,18 +824,18 @@ the text.
 
 ## Actions per row
 
-Put a [dropdown menu](https://shadleaf.dev/1.1.0/components/dropdown-menu/) in the last cell. Give each menu an id built
+Put a [dropdown menu](https://shadleaf.dev/1.2.0/components/dropdown-menu/) in the last cell. Give each menu an id built
 from its row, so every trigger has a stable id of its own (`people-12-actions-trigger`), and name the trigger after the
 row: a screen reader user tabbing through the table hears "Actions for Ada Lovelace, menu button". The header cell
 above the menus needs a name too, read out with each cell: `<span class="sl-sr-only">Actions</span>`.
 
 An item that changes something is a submit button of a `post` form. A `role="menu"` may only hold menu items, so the
 form goes around the menu: a hidden input names the row, and each item sends its own `name` and `value` (`role=ADMIN`).
-View is a link; Delete is a link to a page that asks first. [Tables with htmx](https://shadleaf.dev/1.1.0/guides/tables-htmx/#actions-per-row)
+View is a link; Delete is a link to a page that asks first. [Tables with htmx](https://shadleaf.dev/1.2.0/guides/tables-htmx/#actions-per-row)
 turns the same menu into htmx requests, with an alert dialog for Delete, and keeps the focus on the row's menu button.
 
 A menu per row is markup per row: 50 rows with a badge and the menu above render in about 9 ms and 222 KB of HTML,
-5 KB once compressed (see [the cost](https://shadleaf.dev/1.1.0/guides/tables-htmx/#the-cost-of-a-menu-per-row)).
+5 KB once compressed (see [the cost](https://shadleaf.dev/1.2.0/guides/tables-htmx/#the-cost-of-a-menu-per-row)).
 
 ## Selecting rows
 
@@ -948,7 +890,7 @@ selected; place it where it fits, e.g. at the start of the footer.
 
   Select-all is named "Select all rows on this page" (`sl.table.select-all`); an `aria-label` of yours replaces it.
 - **The count** reads "2 of 20 selected" (`sl.table.selection.count`; keep `{0}` and `{1}` as they are, the browser
-  fills them in; see [Translating](https://shadleaf.dev/1.1.0/guides/translating/)). Its `table` prop is the table's `id`, which `sl:table` puts on the `table`. It is not a live region:
+  fills them in; see [Translating](https://shadleaf.dev/1.2.0/guides/translating/)). Its `table` prop is the table's `id`, which `sl:table` puts on the `table`. It is not a live region:
   a row's checkbox announces its own state, so the count is only announced after a click on select-all, which
   changes rows the user did not touch.
 
@@ -974,8 +916,8 @@ public String delete(@RequestParam(name = "ids", required = false) List<Long> id
 }
 ```
 
-Ask before a destructive action with an [alert dialog](https://shadleaf.dev/1.1.0/components/alert-dialog/) inside the form: its destructive button is a
-submit button. With htmx, answer with the table alone; [Tables with htmx](https://shadleaf.dev/1.1.0/guides/tables-htmx/#selection-and-a-bulk-action)
+Ask before a destructive action with an [alert dialog](https://shadleaf.dev/1.2.0/components/alert-dialog/) inside the form: its destructive button is a
+submit button. With htmx, answer with the table alone; [Tables with htmx](https://shadleaf.dev/1.2.0/guides/tables-htmx/#selection-and-a-bulk-action)
 shows how, and sample-01's `/people-multiselect` page does both.
 
 ### Selection across pages
@@ -1010,7 +952,7 @@ A bulk action can listen to it, for instance to show how many people it would de
 ```
 
 A checkbox of your own can be indeterminate too: set its `indeterminate` property, or render
-[`<sl:checkbox indeterminate>`](https://shadleaf.dev/1.1.0/components/checkbox/#indeterminate).
+[`<sl:checkbox indeterminate>`](https://shadleaf.dev/1.2.0/components/checkbox/#indeterminate).
 
 ## Left out
 
@@ -1031,11 +973,49 @@ across pages (see above).
 
 ### sl:table-selection-count
 
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle the component, as explained in
+[your own CSS rules](https://shadleaf.dev/1.2.0/guides/adjustability/#5-your-own-css-rules).
+
+### sl:table
+
+<StylingHooks component="table" />
+
+### sl:table-head
+
+<StylingHooks component="table-head" />
+
+### sl:table-empty
+
+<StylingHooks component="table-empty" />
+
+### sl:table-select-all
+
+<StylingHooks component="table-select-all" />
+
+### sl:table-selection-count
+
+<StylingHooks component="table-selection-count" />
+
 ## Page: Pagination
 
-Source: https://shadleaf.dev/1.1.0/components/pagination/
+Source: https://shadleaf.dev/1.2.0/components/pagination/
 
-Links to the other pages of a list, built from the Spring Data Page the controller returns.
+Links to the other pages of a list, built from the Spring Data Page the controller returns; for tables and other long lists.
+
+Links to the previous, the next and the numbered pages of a long list, with an optional summary and a choice of rows per
+page, built from the Spring Data `Page` the controller returns.
+
+## When to use
+
+- Below a table.
+- Search results, or any other list the server returns a page at a time.
+
+Use something else for:
+
+- The trail of pages up to the current one: a [breadcrumb](https://shadleaf.dev/1.2.0/components/breadcrumb/).
+- Keeping the page and the order when a search form is sent: [query params](https://shadleaf.dev/1.2.0/components/query-params/).
 
 ## From a page
 
@@ -1051,7 +1031,7 @@ room. `siblings` sets how many pages show on each side of the current one:
 
 Each link is the request that rendered the page with another page number: every other parameter in the address (the
 sort, the page size, a search) is kept as it was. The controller needs nothing new, as the `Pageable` that sorts the
-[table](https://shadleaf.dev/1.1.0/components/table/) also reads the page:
+[table](https://shadleaf.dev/1.2.0/components/table/) also reads the page:
 
 ```java
 @GetMapping("/people")
@@ -1062,7 +1042,7 @@ String people(@PageableDefault(size = 20, sort = "name") Pageable pageable, Mode
 ```
 
 Sort the rows by a unique key last, or a row can show up on two pages or on none: see
-[a stable order across pages](https://shadleaf.dev/1.1.0/components/table/#a-stable-order-across-pages).
+[a stable order across pages](https://shadleaf.dev/1.2.0/components/table/#a-stable-order-across-pages).
 
 The page shown now is an outline button with `aria-current="page"`. On the first page Previous is disabled, and on the
 last page Next, the way a disabled link button is: no `href`, `aria-disabled="true"`, out of the tab order. An empty
@@ -1073,7 +1053,7 @@ result still has one page, the one saying so.
 A `Slice` knows whether there is a next page, not how many pages there are, so it gets Previous and Next only. It
 saves the count query on a large table:
 
-A list read a `Slice` at a time can also grow instead: [Load more](https://shadleaf.dev/1.1.0/guides/tables-htmx/#load-more) appends the
+A list read a `Slice` at a time can also grow instead: [Load more](https://shadleaf.dev/1.2.0/guides/tables-htmx/#load-more) appends the
 next slice's rows with htmx, and is a link to the next page without it.
 
 ### Without Spring Data
@@ -1081,7 +1061,7 @@ next slice's rows with htmx, and is a link to the next page without it.
 Without a `Page`, pass the page shown now (counting from 1) and the number of pages:
 
 The links ask for the page with the same parameter Spring Data would read, zero-based unless
-`spring.data.web.pageable.one-indexed-parameters` is set (see [parameter names](https://shadleaf.dev/1.1.0/components/table/#parameter-names)); the
+`spring.data.web.pageable.one-indexed-parameters` is set (see [parameter names](https://shadleaf.dev/1.2.0/components/table/#parameter-names)); the
 controller reads it itself. `sl:pagination-summary` and `sl:pagination-size` need a `Page` or `Slice`: without Spring
 Data, write the summary with `#messages` and the sizes as links of your own.
 
@@ -1089,7 +1069,7 @@ Data, write the summary with `#messages` and the sizes as links of your own.
 
 The `qualifier` of the controller's second `Pageable` (`@Qualifier("members")`) gives a pagination its own parameter
 (`members_page`) and its links their own ids (`members-page-2`), as it does for the
-[table's headers](https://shadleaf.dev/1.1.0/components/table/#two-tables-on-one-page).
+[table's headers](https://shadleaf.dev/1.2.0/components/table/#two-tables-on-one-page).
 
 ## Written by hand
 
@@ -1103,11 +1083,11 @@ and `sl:pagination-next` take `disabled`, and content of their own replaces thei
 `<sl:pagination-summary>` says which rows the page shows, or with `format="page"` which page it is:
 
 A `Slice` has no total, so it reads "11–20" or "Page 2". The words are messages, so your `messages.properties` rewords
-or [translates](https://shadleaf.dev/1.1.0/guides/translating/) them; the numbers are formatted for the locale ("1,001–1,010 of 12,345").
+or [translates](https://shadleaf.dev/1.2.0/guides/translating/) them; the numbers are formatted for the locale ("1,001–1,010 of 12,345").
 
 ## Rows per page
 
-`<sl:pagination-size>` is a label and a [dropdown menu](https://shadleaf.dev/1.1.0/components/dropdown-menu/) of sizes:
+`<sl:pagination-size>` is a label and a [dropdown menu](https://shadleaf.dev/1.2.0/components/dropdown-menu/) of sizes:
 
 Each size is a link to the same request with that size, every other parameter kept except the page number, so the list
 starts on its first page. It works without JavaScript: the menu is a popover. `sizes="10,20,50"` is the default; a size
@@ -1143,7 +1123,7 @@ Sample-01's `/people` page does this.
 Every link has an id: `page-previous`, `page-next` and `page-<number>` (prefixed with the qualifier). When htmx replaces
 the list and its pagination, it gives the focus back to the element with the id that had it, so after Next the focus is
 on the new Next. The size menu's button is `page-size-trigger`: the menu gives the focus back to it before the chosen
-link is followed. [Tables with htmx](https://shadleaf.dev/1.1.0/guides/tables-htmx/) shows the whole page.
+link is followed. [Tables with htmx](https://shadleaf.dev/1.2.0/guides/tables-htmx/) shows the whole page.
 
 ## Accessibility
 
@@ -1155,7 +1135,7 @@ link is followed. [Tables with htmx](https://shadleaf.dev/1.1.0/guides/tables-ht
 
 ## Messages
 
-[Translating](https://shadleaf.dev/1.1.0/guides/translating/) lists the languages Shadleaf ships them in, and explains how to add one.
+[Translating](https://shadleaf.dev/1.2.0/guides/translating/) lists the languages Shadleaf ships them in, and explains how to add one.
 
 | Key | English |
 | --- | --- |
@@ -1194,15 +1174,68 @@ a field to type a page number, and paging in the browser.
 
 ### sl:pagination-size
 
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle the component, as explained in
+[your own CSS rules](https://shadleaf.dev/1.2.0/guides/adjustability/#5-your-own-css-rules).
+
+### sl:pagination
+
+<StylingHooks component="pagination" />
+
+### sl:pagination-content
+
+<StylingHooks component="pagination-content" />
+
+### sl:pagination-item
+
+<StylingHooks component="pagination-item" />
+
+### sl:pagination-link
+
+<StylingHooks component="pagination-link" />
+
+### sl:pagination-previous
+
+<StylingHooks component="pagination-previous" />
+
+### sl:pagination-next
+
+<StylingHooks component="pagination-next" />
+
+### sl:pagination-ellipsis
+
+<StylingHooks component="pagination-ellipsis" />
+
+### sl:pagination-summary
+
+<StylingHooks component="pagination-summary" />
+
+### sl:pagination-size
+
+<StylingHooks component="pagination-size" />
+
 ## Page: Query params
 
-Source: https://shadleaf.dev/1.1.0/components/query-params/
+Source: https://shadleaf.dev/1.2.0/components/query-params/
 
-Hidden inputs that keep a table's order, page size and filters when a search form is sent.
+Hidden inputs that keep a table's order, page size and filters when a search form is sent; for a search above a sorted or paged table.
+
+Hidden inputs that copy the current request's other parameters into a `GET` form, so sending it keeps the page's order,
+page size and filters.
+
+## When to use
+
+- A search above a sorted, paged table.
+- A filter form that should not reset the other filters.
+
+Use something else for:
+
+- Links to the other pages of the list: [pagination](https://shadleaf.dev/1.2.0/components/pagination/).
 
 ## Searching a sorted table
 
-A search above a [table](https://shadleaf.dev/1.1.0/components/table/) is a `GET` form: sending it asks for the same page with `?q=...`, which the
+A search above a [table](https://shadleaf.dev/1.2.0/components/table/) is a `GET` form: sending it asks for the same page with `?q=...`, which the
 controller filters on. A browser sends only the form's own fields, so on its own the form would forget the table's
 order and page size. `<sl:query-params>` copies the current request's other parameters into the form as hidden inputs:
 
@@ -1228,8 +1261,8 @@ and searching for "grace" asks for `/people?q=grace&sort=email,desc&size=50`.
 - `except` names the form's own fields, separated by commas (`except="q,status"`). Without it, `q` would be sent twice:
   the field's new value and the hidden copy of the old one.
 - The page number is always left out, so a new search starts on the first page. It is the page parameter your
-  `Pageable` reads (`spring.data.web.pageable.*`, see [parameter names](https://shadleaf.dev/1.1.0/components/table/#parameter-names)); with
-  `qualifier="members"` it is `members_page`, for the [second table](https://shadleaf.dev/1.1.0/components/table/#two-tables-on-one-page) on a page.
+  `Pageable` reads (`spring.data.web.pageable.*`, see [parameter names](https://shadleaf.dev/1.2.0/components/table/#parameter-names)); with
+  `qualifier="members"` it is `members_page`, for the [second table](https://shadleaf.dev/1.2.0/components/table/#two-tables-on-one-page) on a page.
 - A repeated parameter stays repeated, in its order: `?sort=name,desc&sort=email` gives two `sort` inputs, as Spring
   Data's `Sort` reads them.
 - Values are decoded once (`?q=ada%20l%C3%A9` gives `value="ada lé"`) and escaped like any other attribute value, so a
@@ -1249,13 +1282,13 @@ String people(@RequestParam(required = false) String q, @PageableDefault(sort = 
 }
 ```
 
-The links of the table's headers, its [pagination](https://shadleaf.dev/1.1.0/components/pagination/) and the rows-per-page menu keep `q` in the same
+The links of the table's headers, its [pagination](https://shadleaf.dev/1.2.0/components/pagination/) and the rows-per-page menu keep `q` in the same
 way, as they are built from the request too.
 
 ## Outside the form
 
 Other attributes go to every hidden input. With `form`, the inputs belong to a form elsewhere on the page. The
-[live search with htmx](https://shadleaf.dev/1.1.0/guides/tables-htmx/) uses this to put them next to the table, so they are swapped with it
+[live search with htmx](https://shadleaf.dev/1.2.0/guides/tables-htmx/) uses this to put them next to the table, so they are swapped with it
 and follow the order of the table they came with:
 
 ```html
@@ -1268,9 +1301,16 @@ and follow the order of the table they came with:
 
 ## Attributes
 
-## Page: Component attributes (Shadleaf 1.1.0)
+## Styling hooks
 
-Source: the `<sl:props>` of the component templates in shadleaf-spring-boot-starter 1.1.0
+The classes and attributes your own CSS can select to restyle the component, as explained in
+[your own CSS rules](https://shadleaf.dev/1.2.0/guides/adjustability/#5-your-own-css-rules).
+
+<StylingHooks component="query-params" />
+
+## Page: Component attributes (Shadleaf 1.2.0)
+
+Source: the `<sl:props>` of the component templates in shadleaf-spring-boot-starter 1.2.0
 
 ### `<sl:table>` attributes
 

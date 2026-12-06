@@ -232,11 +232,11 @@ the layout); adding them is a new dependency, asked first. Shadleaf itself ships
 - **Never morph** a region holding an `sl:combobox`, `sl:select`, `sl:calendar`, or `sl:date-picker`; swap it with
   `outerHTML` or mark the component `hx-morph-skip`.
 - **htmx 2** has no `<hx-partial>` and no `outerMorph`: no validating while typing, and `HX-Trigger` only, as the
-  Shadleaf htmx guide says for htmx 2.
-- **Snippets from the Shadleaf 1.1 docs are htmx 2.** The guides "Tables with htmx" and "Forms with htmx" of 1.1 show
-  htmx 2 markup and say so only at the top of the page, which a documentation search leaves out. On htmx 4 these
-  rules and the worked example win: `:inherited`, the fragment check with `HX-Target: body`, no `hx-history`. The
-  docs of 1.2 and later are htmx 4.
+  Shadleaf htmx guide's "Still using htmx 2?" says.
+- **Look up the docs of the project's Shadleaf version** (the `version` argument of a documentation search, or
+  `https://shadleaf.dev/<version>/llms.txt`). The htmx guides of Shadleaf 1.1 show htmx 2 markup and say so only at
+  the top of the page, which a search leaves out; on htmx 4 these rules and the worked example win there:
+  `:inherited`, the fragment check with `HX-Target: body`, no `hx-history`. From 1.2 the guides are htmx 4.
 
 ## Dialogs and Confirmation
 
@@ -393,8 +393,8 @@ for this layer only). Never run the coverage audit.
   discover it.
 - [references/worked-example.md](references/worked-example.md) — a complete controller, form, and template for a
   "Manage Persons" use case, without and with htmx.
-- Shadleaf documentation for agents: `https://shadleaf.dev/<version>/llms.txt`; the guides "Forms with htmx",
-  "Tables with htmx", "Spring Security", and "Content-Security-Policy"
+- Shadleaf documentation for agents: `https://shadleaf.dev/<version>/llms.txt`; the guides "htmx", "Forms with htmx",
+  "Tables with htmx", "Error handling", "Spring Security", and "Content-Security-Policy"
 - htmx-spring-boot: https://github.com/wimdeblauwe/htmx-spring-boot
 - Spring MVC validation: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/validation.html
 - See the plugin's `rules/mcp-servers.md` (locate it with a glob for `**/*aiup-shadleaf*/**/rules/mcp-servers.md`;

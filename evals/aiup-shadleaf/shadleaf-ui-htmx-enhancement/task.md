@@ -3,7 +3,7 @@
 ## Problem Description
 
 A hotel application combines layer plugins: Flyway, Spring Data JPA, Spring Boot services, and a server-rendered UI
-with Spring MVC, Thymeleaf, Shadleaf 1.1, and htmx 4. The layers are recorded in `docs/architecture/stack.md`. The
+with Spring MVC, Thymeleaf, Shadleaf 1.2, and htmx 4. The layers are recorded in `docs/architecture/stack.md`. The
 layout `templates/layout/head.html` already loads htmx 4 from its WebJar, and htmx-spring-boot 6 is on the classpath
 (`HtmxRequest`, the `hx:` Thymeleaf dialect), but no page uses htmx yet: every page is plain post/redirect/get.
 

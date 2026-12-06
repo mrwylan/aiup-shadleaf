@@ -60,7 +60,7 @@ WITHOUT_HTMX = UC021_HTMX_PAGE + [
                 r".*?<artifactId>webjars-locator-lite</artifactId>\n *</dependency>", ""),
     ("src/main/resources/templates/layout/head.html",
      r"\n *<!--/\* htmx 4 from its WebJar.*?hx-alpine-compat\.min\.js\}\" defer></script>", ""),
-    ("docs/architecture/stack.md", r"\| Shadleaf 1\.1, htmx 4 \|", "| Shadleaf 1.1         |"),
+    ("docs/architecture/stack.md", r"\| Shadleaf 1\.2, htmx 4 \|", "| Shadleaf 1.2         |"),
     ("docs/architecture/stack.md", r"\nThe layout loads htmx 4 from its WebJar.*?what a requirement asks for\.", ""),
     ("docs/requirements.md", r"\n\| NFR-005 \|[^\n]*", ""),
     ("docs/use_cases/UC-021-find-guest.md", r", \[NFR-005\]\(\.\./requirements\.md\)", ""),
