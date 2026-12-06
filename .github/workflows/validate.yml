@@ -36,6 +36,8 @@ jobs:
         run: bash scripts/check-against-upstream.sh
       - name: Check that the eval inputs are derived from the demo app
         run: python3 scripts/sync_eval_inputs.py --check
+      - name: Check that the Context7 mock matches its sources
+        run: python3 scripts/build_context7_mock.py --check
       - name: Prove the hand graders on a reference and a bad solution
         run: node scripts/prove_graders.mjs
 
@@ -55,6 +57,8 @@ jobs:
       # What the agent starts from must be a green project too.
       - name: Build and test the input of shadleaf-ui-on-service-handover
         run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-on-service-handover/inputs/pom.xml verify
+      - name: Build and test the input of shadleaf-ui-htmx-enhancement
+        run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-htmx-enhancement/inputs/pom.xml verify
       - name: Keep the test reports
         if: failure()
         uses: actions/upload-artifact@v7
