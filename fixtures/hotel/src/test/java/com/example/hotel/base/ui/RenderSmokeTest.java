@@ -81,5 +81,7 @@ class RenderSmokeTest {
         if (status == 200) {
             assertThat(result.getResponse().getContentAsString()).as("GET %s", page).contains("</html>");
         }
+        // the eval render check lists these lines, so its log shows which pages rendered
+        System.out.println("RENDERED GET " + page + " " + status);
     }
 }

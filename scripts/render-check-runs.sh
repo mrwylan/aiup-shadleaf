@@ -39,7 +39,12 @@ for run in "$runs"/*/*/; do
     cp -r "$(dirname "$pom")"/. "$copy"
     log="$copy.log"
     if mvn -B -ntp -f "$copy/pom.xml" verify > "$log" 2>&1; then
-      result="pass"
+      tests=$(grep -E "^\[INFO\] Tests run: [0-9]+, Failures: 0, Errors: 0, Skipped: [0-9]+$" "$log" | tail -1 | sed 's/^\[INFO\] //')
+      pages=$(grep -oE "^RENDERED GET [^ ]+ [0-9]+" "$log" | sed 's/^RENDERED GET //' | sort -u | tr '\n' ',' | sed 's/,$//; s/,/, /g')
+      result="pass (${tests:-no test summary}; rendered: ${pages:-none listed})"
+      echo "::group::$name: rendered pages"
+      grep -E "^RENDERED GET" "$log" | sort -u
+      echo "::endgroup::"
     else
       result="FAIL"
       echo "::group::$name: mvn verify failed"
@@ -50,7 +55,7 @@ for run in "$runs"/*/*/; do
   fi
   echo "$name: $result"
   echo "| $name | $result |" >> "$summary"
-  if [ "$result" != "pass" ] && [[ $name == */with-* ]]; then
+  if [[ $result != pass* ]] && [[ $name == */with-* ]]; then
     fail=1
   fi
 done

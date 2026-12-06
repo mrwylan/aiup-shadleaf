@@ -45,6 +45,24 @@ by hand: Actions → Run evals → Run workflow, or `gh workflow run run-evals.y
 The artifact `eval-aiup-shadleaf-<n>` holds `eval-result.json`, `eval-report.html`, and every run's trace and
 workspace. The job summary shows the scores and the render check.
 
+## Results
+
+**2026-12-06**, upstream `872714b`, Claude Code 2.1.330, `claude-opus-5-5`, one run per arm (4 minutes, $1.78):
+
+| Scenario                          | With the plugin | Without | Δ     | Render check (with / without) |
+|-----------------------------------|-----------------|---------|-------|-------------------------------|
+| `shadleaf-ui-on-service-handover` | 1.00            | 0.90    | +0.10 | pass / pass                   |
+
+- With the plugin the agent called `aiup-shadleaf:shadleaf-ui`, mapped A1 and A2 to field errors, ended with a complete
+  Handover, and said plainly that nothing was compiled or rendered. It could not read the Shadleaf documentation:
+  `shadleaf.dev` is blocked in the eval sandbox, the MCP servers have no mocks and do not start, and no starter jar is
+  on disk. It used only the props the project's templates already use, and its page rendered.
+- Without the plugin the agent lost the A1 field error (it showed "Email already registered" as a form error) and the
+  Handover format (judged FAIL three times). Its page rendered too.
+- The baseline is high because the demo app's other pages show every convention to copy. The plugin's contribution
+  shows where the existing code teaches nothing: the Handover, field errors for an alternative flow, honesty about
+  what was not verified. A scenario without pages to imitate would measure it better.
+
 ## Checks
 
 | Check                                         | What it ensures                                                                       |
