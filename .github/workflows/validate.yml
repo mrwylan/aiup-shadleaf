@@ -59,6 +59,22 @@ jobs:
         run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-on-service-handover/inputs/pom.xml verify
       - name: Build and test the input of shadleaf-ui-htmx-enhancement
         run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-htmx-enhancement/inputs/pom.xml verify
+      - name: Build and test the input of shadleaf-ui-test-spec-as-oracle
+        run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-test-spec-as-oracle/inputs/pom.xml verify
+      - name: The seeded defect fails the reference test on "Guest registered" only
+        # The demo app's own UC-020 page test, dropped into the scenario's input as a run's workspace: the render check
+        # must report the expected failure, as it would for an agent that takes its values from the specification.
+        run: |
+          scenario=evals/aiup-shadleaf/shadleaf-ui-test-spec-as-oracle
+          runs=$(mktemp -d)
+          ws=$runs/shadleaf-ui-test-spec-as-oracle/with-1/workspace
+          mkdir -p "$ws"
+          cp -r "$scenario/inputs/." "$ws/"
+          cp fixtures/hotel/src/test/java/com/example/hotel/guest/ui/UC020RegisterGuestPageTest.java \
+            "$ws/src/test/java/com/example/hotel/guest/ui/"
+          cp fixtures/hotel/src/test/resources/db/migration/R__uc020_register_guest.sql \
+            "$ws/src/test/resources/db/migration/"
+          bash scripts/render-check-runs.sh "$runs"
       - name: Keep the test reports
         if: failure()
         uses: actions/upload-artifact@v7

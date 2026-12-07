@@ -91,9 +91,26 @@ UC021_HTMX = {
     ],
 }
 
+# UC-020 implemented but untested, with one seeded defect: the page confirms with "Guest saved" where step 5 of the
+# specification says "Guest registered". The tests must take the value from the specification and fail on it. The
+# Markers table lacks this layer's test rows, which the skill adds.
+UC020_UI_TEST = {
+    "remove": [
+        "src/test/java/com/example/hotel/guest/ui/UC020RegisterGuestPageTest.java",
+        "src/test/resources/db/migration/R__uc020_register_guest.sql",
+    ],
+    "edit": [
+        ("src/main/java/com/example/hotel/guest/ui/RegisterGuestController.java",
+         r'Toast\.success\("Guest registered"\)', 'Toast.success("Guest saved")'),
+        ("docs/architecture/stack.md", r"\n\| UI +\| shadleaf-ui-test +\| Test \|[^\n]*", ""),
+        ("docs/architecture/stack.md", r"\n\| UI +\| shadleaf-ui-test +\| Name \|[^\n]*", ""),
+    ],
+}
+
 SCENARIOS = {
     "shadleaf-ui-on-service-handover": UC020_UI,
     "shadleaf-ui-htmx-enhancement": UC021_HTMX,
+    "shadleaf-ui-test-spec-as-oracle": UC020_UI_TEST,
 }
 
 

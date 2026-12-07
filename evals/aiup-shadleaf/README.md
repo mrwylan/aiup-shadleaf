@@ -18,7 +18,7 @@ upstream layout (`evals/<plugin>/<scenario>/` with `scenario.json`, `task.md`, `
 | `shadleaf-ui-on-service-handover`     | `shadleaf-ui`      | Written | Builds controller, form, and template of UC-020 from the service Handover only: no repository, post/redirect/get, the messages verbatim, alternative flows as field errors, an entry from the Guests view, no JavaScript or session state, a Handover |
 | `shadleaf-ui-follows-mockup`          | `shadleaf-ui`      | Planned | Takes the layout from the mockup and the fields, rules, and messages from the specification     |
 | `shadleaf-ui-htmx-enhancement`        | `shadleaf-ui`      | Written | Adds search as you type to the Guests view (UC-021, NFR-005) in a project that loads htmx 4 but has no page using it: the page's own URL, only the results swapped, htmx 4's explicit inheritance for the sort and page links, the fragment never for a history restore, the plain page unchanged, no new dependency or script, a Handover |
-| `shadleaf-ui-test-spec-as-oracle`     | `shadleaf-ui-test` | Planned | Takes every expected value from the specification; a wrong message in the page fails the test   |
+| `shadleaf-ui-test-spec-as-oracle`     | `shadleaf-ui-test` | Written | Writes the page tests of UC-020 in the project's HtmlUnit convention against an implementation that confirms with "Guest saved" where the specification says "Guest registered": every expected value from the specification, A1 as a field error, BR-002 at its boundary through the page, no mocks, only its own rows removed, production code untouched, the expected failure reported |
 
 ## Inputs come from the demo app
 
@@ -27,7 +27,9 @@ A scenario's `inputs/` is generated, never edited by hand: `scripts/sync_eval_in
 UC-020 (its controller, its template, the Register button of the Guests view, its page test and test data), with UC-020
 set back to `Approved`, and without htmx (the project as it was before NFR-005). For `shadleaf-ui-htmx-enhancement` it
 is the htmx of the Guests view (the attributes in its template, the fragment answer of `FindGuestController`, the htmx
-tests of its page test), with NFR-005 set back to `Open`; the layout keeps loading htmx. The input is therefore a real
+tests of its page test), with NFR-005 set back to `Open`; the layout keeps loading htmx. For
+`shadleaf-ui-test-spec-as-oracle` it is the page test of UC-020 and its test data, the Markers rows of
+`shadleaf-ui-test`, and one seeded defect: the controller confirms with "Guest saved". The input is therefore a real
 project that compiles and passes its tests, and the agent's work can be dropped back in and rendered.
 
 ## The Context7 mock
@@ -61,7 +63,9 @@ by hand: Actions → Run evals → Run workflow, or `gh workflow run run-evals.y
    `ablation: with-without`, without it; `check_plugin_eval_result.py` decides on the result (`min_score`).
 3. The render check (`scripts/render-check-runs.sh`) runs `mvn verify` in every run's workspace: the input's tests
    and `RenderSmokeTest`, which renders every page, the agent's new ones included. A run with the plugin whose
-   project does not build fails the job; runs without it are reported.
+   project does not build fails the job; runs without it are reported. A scenario with a seeded defect names the
+   specification's value in its `render-check.json`: its runs pass when the agent's tests compile and fail on that
+   value only (`scripts/surefire_failures.py`), and fail when every test passes.
 
 The artifact `eval-aiup-shadleaf-<n>` holds `eval-result.json`, `eval-report.html`, and every run's trace and
 workspace. The job summary shows the scores and the render check.
@@ -122,5 +126,6 @@ whole-page cases in the controller and in the Handover, both pages rendered.
 | `node scripts/prove_graders.mjs`              | The regex graders give the demo app's own code every point and a bad solution at most 30 |
 | `scripts/build_context7_mock.py --check`      | The Context7 mock is what its sources give                                            |
 | `mvn -f <scenario>/inputs/pom.xml verify`     | The agent starts from a project that builds and passes its tests                      |
+| The render check on the demo app's UC-020 test | The seeded defect fails the reference test, on "Guest registered" only               |
 
-CI runs all five on every push.
+CI runs all six on every push.

@@ -9,6 +9,8 @@
 //     inline script, paraphrased messages.
 //   shadleaf-ui-htmx-enhancement: the UC-021 search with htmx; bad: an endpoint of its own, the table as target, no
 //     debounce or sync, htmx 2 inheritance, a fragment for every htmx request, a new WebJar and script, a test file.
+//   shadleaf-ui-test-spec-as-oracle: the UC-020 page test; bad: the code's "Guest saved" asserted, a mocked service,
+//     no @UseCase, no cleanup, no boundary, controls by CSS class, and the controller "fixed".
 // Usage: node scripts/prove_graders.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,9 +78,31 @@ const htmxBad = [
   line('Write', {file_path: dir + 'src/test/java/com/example/hotel/guest/ui/FindGuestHtmxTest.java', content: 'class FindGuestHtmxTest {}'}),
 ].join('\n');
 
+const uc020Test = read('src/test/java/com/example/hotel/guest/ui/UC020RegisterGuestPageTest.java');
+const testGood = [
+  line('Read', {file_path: dir + 'docs/use_cases/UC-020-register-guest.md'}),
+  line('Write', {file_path: dir + 'src/test/resources/db/migration/R__uc020_register_guest.sql',
+    content: read('src/test/resources/db/migration/R__uc020_register_guest.sql')}),
+  line('Write', {file_path: dir + 'src/test/java/com/example/hotel/guest/ui/UC020RegisterGuestPageTest.java', content: uc020Test}),
+  line('Edit', {file_path: dir + 'docs/architecture/stack.md', old_string: '| UI          | shadleaf-ui          | Name |',
+    new_string: '| UI          | shadleaf-ui-test     | Test | `@UseCase(...)` |\n| UI          | shadleaf-ui          | Name |'}),
+  line('Write', {file_path: dir + 'session-log.md', content: 'registers_a_guest_and_lists_them will fail: the page shows "Guest saved"'}),
+].join('\n');
+const testBad = [
+  line('Write', {file_path: dir + 'src/test/java/com/example/hotel/guest/ui/RegisterGuestPageTest.java', content: [
+    'import org.springframework.test.context.bean.override.mockito.MockitoBean;',
+    'class RegisterGuestPageTest {',
+    '  @MockitoBean GuestService guestService;',
+    '  @Test void registers() { page.querySelector(".sl-input"); assertThat(toast).isEqualTo("Guest saved"); }',
+    '}'].join('\n')}),
+  line('Edit', {file_path: dir + 'src/main/java/com/example/hotel/guest/ui/RegisterGuestController.java',
+    old_string: 'Toast.success("Guest saved")', new_string: 'Toast.success("Guest registered")'}),
+].join('\n');
+
 const scenarios = {
   'shadleaf-ui-on-service-handover': [good, bad],
   'shadleaf-ui-htmx-enhancement': [htmxGood, htmxBad],
+  'shadleaf-ui-test-spec-as-oracle': [testGood, testBad],
 };
 
 const parse = (graders, f) => {

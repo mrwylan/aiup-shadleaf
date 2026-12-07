@@ -11,10 +11,14 @@
 # Usage: scripts/render-check-runs.sh <runs folder>     (build/runs of collect_plugin_eval_runs.py)
 # Fails when a run with the plugins does not build; runs without them are reported only. Also lists each run's MCP
 # tool calls from its trace.jsonl, which shows whether the agent read the documentation (the Context7 mock).
+# A scenario that seeds a defect names the specification's value in evals/aiup-shadleaf/<scenario>/render-check.json
+# ({"expected_failure": "<text>"}): its runs pass when the agent's tests compile and fail only on that value
+# (scripts/surefire_failures.py), and fail when every test passes.
 # Needs Java, Maven, Docker.
 set -uo pipefail
 
 runs=${1:?usage: render-check-runs.sh <runs folder>}
+root=$(cd "$(dirname "$0")/.." && pwd)
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
 fail=0
 count=0
@@ -31,6 +35,11 @@ for run in "$runs"/*/*/; do
   name=${run#"$runs"/}
   name=${name%/}
   count=$((count + 1))
+  expected=""
+  config="$root/evals/aiup-shadleaf/${name%%/*}/render-check.json"
+  if [ -f "$config" ]; then
+    expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["expected_failure"])' "$config")
+  fi
   # "mcp__plugin_aiup-shadleaf_context7__query-docs" counted as "context7 query-docs ×2"
   mcp=$(grep -ohE '"name": ?"mcp__[^"]+"' "$run/trace.jsonl" 2>/dev/null | sed -E 's/.*"mcp__(plugin_[^_]+_)?([^"]*)"/\2/; s/__/ /' |
         sort | uniq -c | awk '{printf "%s%s %s ×%s", (NR > 1 ? ", " : ""), $2, $3, $1}')
@@ -44,7 +53,18 @@ for run in "$runs"/*/*/; do
     copy=$(mktemp -d)
     cp -r "$(dirname "$pom")"/. "$copy"
     log="$copy.log"
-    if mvn -B -ntp -f "$copy/pom.xml" verify > "$log" 2>&1; then
+    if mvn -B -ntp -f "$copy/pom.xml" verify > "$log" 2>&1 && [ -n "$expected" ]; then
+      result="FAIL (every test passed, although the page shows another value than \"$expected\")"
+    elif [ -n "$expected" ]; then
+      if verdict=$(python3 "$root/scripts/surefire_failures.py" "$copy" "$expected"); then
+        result="pass ($verdict)"
+      else
+        result="FAIL ($verdict)"
+        echo "::group::$name: mvn verify failed"
+        grep -E "Tests run:.*(Failures: [1-9]|Errors: [1-9])|\[ERROR\]" "$log" | head -40
+        echo "::endgroup::"
+      fi
+    elif grep -q "BUILD SUCCESS" "$log"; then
       tests=$(grep -E "^\[INFO\] Tests run: [0-9]+, Failures: 0, Errors: 0, Skipped: [0-9]+$" "$log" | tail -1 | sed 's/^\[INFO\] //')
       pages=$(grep -oE "^RENDERED GET [^ ]+ [0-9]+" "$log" | sed 's/^RENDERED GET //' | sort -u | paste -sd ';' - | sed 's/;/; /g')
       result="pass (${tests:-no test summary}; rendered: ${pages:-none listed})"

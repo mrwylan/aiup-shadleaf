@@ -59,7 +59,8 @@ must pass (CI job `hotel-fixture`; Docker for Testcontainers).
 
 The `inputs/` of the eval scenarios are generated from it: after a change to `fixtures/hotel/`, run
 `python3 scripts/sync_eval_inputs.py` and commit the result; never edit an `inputs/` by hand. A change to a scenario's
-graders or to the demo app's UC-020 UI or UC-021 search must keep `node scripts/prove_graders.mjs` passing.
+graders or to the demo app's UC-020 UI, its UC-020 page test, or its UC-021 search must keep
+`node scripts/prove_graders.mjs` passing.
 
 `evals/aiup-shadleaf/mocks/context7/` stands in for Context7 in the eval runs; `scripts/build_context7_mock.py`
 generates it from the documentation at the versions the demo app uses. After moving the demo app to another Shadleaf,
