@@ -40,8 +40,8 @@ done
 # The eval scenarios: the upstream converter validates the hand graders and must write every scenario as a case for
 # claude plugin eval, with the plugin's dependencies loaded.
 scenarios=$(find evals/aiup-shadleaf -mindepth 2 -maxdepth 2 -name task.md | wc -l)
-if output=$(python3 scripts/tessl_to_plugin_evals.py --check 2>&1) &&
-   output=$(python3 scripts/tessl_to_plugin_evals.py aiup-shadleaf --out "$work/plugin-evals" 2>&1) &&
+if output=$(python3 scripts/build_plugin_evals.py --check 2>&1) &&
+   output=$(python3 scripts/build_plugin_evals.py aiup-shadleaf --out "$work/plugin-evals" 2>&1) &&
    printf '%s\n' "$output" | grep -qx "$scenarios scenario(s) written to $work/plugin-evals" &&
    ! printf '%s\n' "$output" | grep -q "not written"; then
   echo "PASS: eval scenarios ($scenarios) convert to claude plugin eval cases"

@@ -105,7 +105,7 @@ jobs:
         # The upstream converter knows no MCP mocks: they go next to the cases, where claude plugin eval looks for
         # them (<eval dir>/mocks/<server>/). Without one, the plugin's server is not started at all.
         run: |
-          python3 scripts/tessl_to_plugin_evals.py aiup-shadleaf
+          python3 scripts/build_plugin_evals.py aiup-shadleaf
           cp -r evals/aiup-shadleaf/mocks build/plugin-evals/aiup-shadleaf/evals/mocks
 
       # Runs against the overlay root: every plugin a case loads must lie under the eval target. -j 1, as upstream,

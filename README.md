@@ -60,7 +60,6 @@ The skills are normally run by `aiup-core`, not one by one:
 aiup-shadleaf/                    # the plugin, laid out exactly as in the upstream marketplace
 ├── .claude-plugin/plugin.json    #   Claude Code manifest (dependencies on aiup-core and aiup-spring-boot)
 ├── plugin.json, mcp.json         #   Agent Plugins manifest and MCP servers
-├── .tessl-plugin/, tessl.json    #   Tessl manifests, kept for the adoption into the marketplace
 ├── rules/mcp-servers.md
 └── skills/
     ├── shadleaf-ui/              #   build skill: SKILL.md, references/layer.md, markers.md, worked-example.md
@@ -93,7 +92,7 @@ For the eval scenarios, also run `python3 scripts/sync_eval_inputs.py --check` a
 (see [`evals/aiup-shadleaf`](evals/aiup-shadleaf/README.md)).
 
 `check-against-upstream.sh` clones the marketplace (`UPSTREAM_REF` selects a branch or tag, `UPSTREAM_DIR` an existing
-clone), copies the plugin in, adds the rows an upstream plugin has (marketplace entry, layer catalog row, publish
+clone), copies the plugin in, adds the rows an upstream plugin has (marketplace entry, layer catalog row, release
 matrix), and runs the upstream scripts. It needs `git`, `jq`, and `python3`.
 
 ## Demo app
@@ -119,7 +118,7 @@ Agreed with the marketplace maintainer in
    are planned. The workflow **Run evals** runs them with `claude plugin eval`, with and without the plugin, and
    builds every run's project to check that its pages render.
 4. **Adoption.** Once Shadleaf 1.x has proven stable and the evals exist, the plugin moves into the marketplace with
-   its rows in the layer catalog, the publish matrix, and the paths filter.
+   its rows in the layer catalog, the release matrix, and the paths filter.
 
 ## Privacy
 

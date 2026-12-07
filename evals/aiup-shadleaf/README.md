@@ -9,7 +9,7 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 Evals are a condition for adopting `aiup-shadleaf` into the AI Unified Process marketplace. Each scenario follows the
 upstream layout (`evals/<plugin>/<scenario>/` with `scenario.json`, `task.md`, `criteria.json`, `graders/`, and an
 `inputs/` project), so the folder can move into the marketplace unchanged, and the upstream converter
-`scripts/tessl_to_plugin_evals.py` turns it into a case for `claude plugin eval`.
+`scripts/build_plugin_evals.py` turns it into a case for `claude plugin eval`.
 
 ## Scenarios
 

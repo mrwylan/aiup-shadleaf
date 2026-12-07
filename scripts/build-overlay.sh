@@ -4,7 +4,7 @@
 # Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 #
 # Builds the overlay: a clone of the AI Unified Process marketplace with aiup-shadleaf and its eval scenarios copied
-# in and registered as an upstream layer plugin is (marketplace entry, layer catalog row, publish matrix). The
+# in and registered as an upstream layer plugin is (marketplace entry, layer catalog row, release matrix). The
 # upstream checks and the upstream eval tooling then work on aiup-shadleaf as on any plugin of the marketplace, with
 # aiup-core and aiup-spring-boot next to it.
 #

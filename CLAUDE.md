@@ -27,12 +27,10 @@ outside the [marketplace](https://github.com/AI-Unified-Process/marketplace) unt
 
 ## Manifests and versions
 
-- Four manifests carry the same `version` and `description`: `.claude-plugin/plugin.json`, `plugin.json`,
-  `.tessl-plugin/plugin.json`, and the entry in `.claude-plugin/marketplace.json` (description only). Bump them
-  together.
+- Three manifests carry the same `version` and `description`: `.claude-plugin/plugin.json`, `plugin.json`, and the
+  entry in `.claude-plugin/marketplace.json` (description only). Bump them together.
 - Dependencies live in `.claude-plugin/plugin.json` only, as `{name, marketplace, version}` with the marketplace
   `ai-unified-process-marketplace` and a `>=MAJOR.MINOR.PATCH` constraint.
-- The Tessl names stay `ai-unified-process/aiup-shadleaf`: the upstream checks require that namespace.
 - `mcp.json` mirrors `.mcp.json` with `streamable-http` for `http`.
 
 ## Privacy

@@ -6,7 +6,7 @@
 
 Adds what an upstream layer plugin has outside its own folder, so the upstream checks can run against it:
 the marketplace.json entry, the Plugins row of the layer catalog (taken from references/layer.md), and the
-publish-tessl.yml matrix entry and paths filter. Usage: overlay_upstream.py <marketplace clone>
+release.yml matrix entry and paths filter. Usage: overlay_upstream.py <marketplace clone>
 """
 import json
 import re
@@ -43,12 +43,12 @@ def main(root: Path) -> None:
     lines[end:end] = new
     catalog.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    publish = root / ".github/workflows/publish-tessl.yml"
-    text = publish.read_text(encoding="utf-8")
+    release = root / ".github/workflows/release.yml"
+    text = release.read_text(encoding="utf-8")
     if f"'{PLUGIN}/**'" not in text:
         text = re.sub(r"(\n(\s*)- 'aiup-core/\*\*')", rf"\1\n\2- '{PLUGIN}/**'", text, count=1)
         text = re.sub(r"(plugin:\s*\[)", rf"\1{PLUGIN}, ", text, count=1)
-        publish.write_text(text, encoding="utf-8")
+        release.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -40,8 +40,7 @@ Add these to your project's `.mcp.json`:
 
 For other agents (Cursor, Gemini, Codex, Copilot), add the same servers to that agent's MCP configuration file.
 
-## Note for Tessl-installed users
+## Note for npx skills and manual installs
 
-Tessl ships these servers with the plugin: `tessl install` reads the plugin's bundled `.mcp.json` and writes them
-into the MCP configuration of each agent it configures. If your agent does not list them after the install,
-configure the servers above manually as shown.
+The Claude Code marketplace install configures these servers from the plugin's bundled `.mcp.json`.
+`npx skills` and a manual skill copy install the skills only: configure the servers above as shown.
