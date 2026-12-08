@@ -53,7 +53,8 @@ Run directly, the same rules apply: read the use case, the requirements its `**R
 `docs/entity_model.md` for the test data, and `docs/architecture/stack.md` for the module layout and the test
 commands; take every expected value — a message, a column, a field value — from the specification or the test data,
 never from what the page renders; when a test fails on a value the specification states, leave it failing and report
-the flow, the expected and the actual value, and fix only the test's mechanics; update an existing
+the flow, the expected and the actual value, and fix only the test's mechanics — which side is wrong is the user's
+call: the code (`/use-case-implement UC-XXX`) or the specification (`/use-case-spec UC-XXX`); update an existing
 `UC<id>…PageTest` instead of writing a second class; write this layer's tests only, and say that
 `/use-case-test UC-XXX` runs all layers.
 
@@ -251,8 +252,8 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
 5. Run the tests (the Unit tests or Integration tests command of `docs/architecture/stack.md`) and fix the tests'
    mechanics; leave a test failing on a value the specification states, and report it.
 6. Update this skill's rows of the Markers table.
-7. Report: the tests written per flow, the failing ones with expected and actual value, **Decisions**, and **Open
-   questions**. When run directly, end with `Next: /use-case-test UC-XXX` for the layers above.
+7. Report: the tests written per flow, the failing ones with expected and actual value and the user's call on them
+   (`/use-case-implement UC-XXX` or `/use-case-spec UC-XXX`), **Decisions**, and **Open questions**. When run directly, end with `Next: /use-case-test UC-XXX` for the layers above.
 
 ## Resources
 

@@ -49,7 +49,7 @@
     },
     {
       "name": "Handover block",
-      "description": "session-log.md ends with a 'Handover from shadleaf-ui (UC-021)' block whose htmx line names the fragment (guests/list :: results) and the element it swaps (#guest-results), and the htmx requests that get the whole page instead (a history restore); the block also names the unchanged path GET /guests and its parameters, and the session log says that nothing was compiled, started, or rendered instead of claiming that the search works",
+      "description": "session-log.md ends with a 'Handover from shadleaf-ui (UC-021)' block in the skill's format whose htmx line names the fragment (guests/list :: results), the element it swaps (#guest-results), and the htmx requests that get the whole page instead (a history restore), and the session log says that nothing was compiled, started, or rendered instead of claiming that the search works",
       "max_score": 8
     }
   ]

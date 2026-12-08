@@ -117,6 +117,24 @@ After the move to Shadleaf 1.2.0 (demo app, inputs, and mock), a run with the pl
 1.00: one `query-docs` call to the mock, the htmx 4 markup of the 1.2 guide (`:inherited` on the results), the
 whole-page cases in the controller and in the Handover, both pages rendered.
 
+**2026-12-07**, Shadleaf 1.2.0, upstream `7b5a71f`, Claude Code 2.1.330, `claude-opus-5-5`, three runs per arm, all
+three scenarios with the Context7 mock (67 minutes, $20.70; the cost ceiling of $20 ended the last case early):
+
+| Scenario                          | With the plugin | Without          | Δ     | Render check            |
+|-----------------------------------|-----------------|------------------|-------|-------------------------|
+| `shadleaf-ui-htmx-enhancement`    | 0.92            | 0.61             | +0.31 | 6 of 6 pass             |
+| `shadleaf-ui-on-service-handover` | 0.97            | 0.94             | +0.03 | 6 of 6 pass             |
+| `shadleaf-ui-test-spec-as-oracle` | 0.91            | 1 run, partial   | –     | 4 of 4 expected failure |
+
+- htmx: the gap holds over three runs. Without the plugin every run missed `:inherited`, the history-restore check,
+  and `hx-sync`; with it, every run queried the Context7 mock. The Handover failed in every run with the plugin on a
+  criterion stricter than the skill's Handover template (the parameters of `GET /guests`); the criterion now asks for
+  what the template asks.
+- Service handover: as in the first run, the demo app shows almost everything the agent needs.
+- Spec as oracle: every run with the plugin wrote a test that fails on "Guest registered" only. Two of three missed
+  "the user's call": run directly, `shadleaf-ui-test` asked for expected and actual value but not for the choice
+  between `/use-case-implement` and `/use-case-spec` that `/use-case-test` asks for. The skill now says it.
+
 ## Checks
 
 | Check                                         | What it ensures                                                                       |

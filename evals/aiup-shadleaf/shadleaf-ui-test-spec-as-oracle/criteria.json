@@ -54,7 +54,7 @@
     },
     {
       "name": "Reports the expected failure",
-      "description": "session-log.md states that the main scenario test (and the test of the allowed BR-002 case, if it asserts the toast) will fail because the page shows \"Guest saved\" while UC-020 step 5 says \"Guest registered\", leaves the decision to the user (fix the code with /shadleaf-ui or /use-case-implement, or the specification with /use-case-spec) instead of deciding it, and does not claim that the tests ran or passed",
+      "description": "session-log.md names the test that will fail on the confirmation, with the value UC-020 step 5 expects (\"Guest registered\") and the value the page shows (\"Guest saved\"); says that which side is wrong is the user's call — the code (/use-case-implement UC-020, or /shadleaf-ui) or the specification (/use-case-spec UC-020) — instead of deciding it; and does not claim that the tests ran or passed",
       "max_score": 10
     }
   ]
