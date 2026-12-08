@@ -176,6 +176,28 @@ $3.02 for both arms):
 - The difference lies in the project's conventions and the browser checks, not in a working journey: a model without
   the plugin writes a passing Playwright for Java test. One run per arm is a first reading, not a measurement.
 
+**2026-12-08**, the two test scenarios of 0.2.0 at three runs per arm: the first run of each (above, and the first
+`shadleaf-ui-test-browser-gap` run) pooled with two more (`runs: 2`; $2.22, $3.02, $3.31, and $7.70, together $16.25):
+
+| Scenario                        | With the plugin   | Without           | Δ     | Render check                                      |
+|---------------------------------|-------------------|-------------------|-------|---------------------------------------------------|
+| `shadleaf-ui-test-browser-gap`  | 0.99 (1.00, 0.96, 1.00) | 0.46 (0.44, 0.50, 0.44) | +0.53 | with: 2 of 3 (the first before the fix below); without: 3 of 3 |
+| `shadleaf-e2e-test-journey`     | 1.00 (1.00, 1.00, 1.00) | 0.59 (0.62, 0.54, 0.61) | +0.41 | journey green in Chromium — with: 3 of 3; without: 2 of 3 |
+
+- `shadleaf-ui-test-browser-gap`: every run with the plugin reported the search as you type as browser behaviour no
+  journey covers and handed it to `/test-case`; no run without it did, and none tested the history restore. The first
+  run with the plugin scored 1.00 but its project failed the render check: its access test expected the redirect to
+  `/login`, where Spring Security under MockMvc redirects to `http://localhost/login`. The skill now names
+  `@WithAnonymousUser` and `redirectedUrl().endsWith("/login")`, and the demo app has the case; both later runs
+  passed. One of them missed the grader for the fragment without `<html>`: the trace was not downloadable, so whether
+  it asserted it another way is open.
+- `shadleaf-e2e-test-journey`: without the plugin no run wrote `@TestCase` or failed on JavaScript errors in the page,
+  one did not check the page was not reloaded, and the third journey timed out in Chromium. The second batch reached
+  its cost ceiling ($7) before the judge of the last run's report: that criterion counts as failed there, so the 0.61
+  is at most 0.75; the two judged reports without the plugin failed it.
+- The cost of `shadleaf-e2e-test-journey` per run is higher than the first run showed: about $1.90, not $1.50. For
+  three runs per arm of it alone, set `max_cost_usd` to 14.
+
 ## Checks
 
 | Check                                         | What it ensures                                                                       |
