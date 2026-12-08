@@ -5,7 +5,7 @@ independent of how the team documents its architecture. The Layers table says wh
 each technical layer: `/use-case-implement` runs the Skill column bottom-up, `/use-case-test` runs the Test skill
 column from the integration layer up, and `/use-case-coverage` searches for the markers in the last table.
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-08
 
 ## Layers
 
@@ -16,7 +16,7 @@ column from the integration layer up, and `/use-case-coverage` searches for the 
 | Service     | Spring Boot 4        | spring-service   | spring-service-test  | `com.example.hotel.<feature>`             |
 | API         | –                    | –                | –                    | –                                         |
 | UI          | Shadleaf 1.2, htmx 4 | shadleaf-ui      | shadleaf-ui-test     | `com.example.hotel.<feature>.ui`, `src/main/resources/templates/<feature>` |
-| E2E         | Playwright           | –                | playwright-e2e-test  | `e2e/`                                    |
+| E2E         | Playwright for Java  | –                | shadleaf-e2e-test    | `src/test/java`, `*IT`                    |
 
 **Integration layer:**
 
@@ -50,13 +50,13 @@ Spring Security with form login; the front desk agent has the role `FRONT_DESK`.
 
 ## Commands
 
-| Purpose            | Command                    |
-|--------------------|----------------------------|
-| Build              | `mvn compile`              |
-| Unit tests         | `mvn test`                 |
-| Integration tests  | `mvn verify`               |
-| End-to-end tests   | `npx playwright test`      |
-| Run                | `mvn spring-boot:test-run` |
+| Purpose           | Command                      |
+|-------------------|------------------------------|
+| Build             | `mvn compile`                |
+| Unit tests        | `mvn test`                   |
+| Integration tests | `mvn verify`                 |
+| End-to-end tests  | `mvn verify -Dit.test='*IT'` |
+| Run               | `mvn spring-boot:test-run`   |
 
 ## Markers
 
@@ -81,6 +81,6 @@ reference and corrects them. Do not edit the rows by hand; rerun the layer skill
 | UI          | shadleaf-ui          | Code | `<!--/* UC-XXX <Use Case Name> */-->` at the top of each template of the use case                                                                                                                                                              |
 | UI          | shadleaf-ui          | Code | `// UC-XXX BR-YYY:` directly above the Bean Validation constraint or `rejectValue` call, or `<!--/* UC-XXX BR-YYY: */-->` directly above the template guard that enforces the rule                                                             |
 | UI          | shadleaf-ui          | Name | `@Controller` class `<Name>Controller` named after the use case (`ManagePersonsController` for "Manage Persons")                                                                                                                               |
-| E2E         | playwright-e2e-test  | Test | `{ tag: '@UC-XXX' }` / `{ tag: '@TC-XXX' }` on every test inside `test.describe('UC-XXX: …'` / `test.describe('TC-XXX: …'` — the tag tells it from a UI test suite (`angular-ui-test`, `nextjs-ui-test`)                                       |
-| E2E         | playwright-e2e-test  | Test | one `test.step('Step <n>: …'` preceded by `// Step <n>: <name>` per Flow row of a test case                                                                                                                                                    |
-| E2E         | playwright-e2e-test  | Name | `<E2E folder>/UC-XXX-<slug>.spec.ts` / `<E2E folder>/TC-XXX-<slug>.spec.ts`, the folder the Location of the E2E row in the Layers table names (e.g. `e2e/`)                                                                                    |
+| E2E         | shadleaf-e2e-test    | Test | `@DisplayName("UC-XXX: …")` on the class and one `@Nested` `@DisplayName("A<n>: …")` per alternative flow                                                                                                                                      |
+| E2E         | shadleaf-e2e-test    | Test | `@TestCase(id = "TC-XXX", useCases = {…})` on the class, `@DisplayName("TC-XXX: …")`, and one `// Step <n>: <name>` comment per Flow row                                                                                                       |
+| E2E         | shadleaf-e2e-test    | Name | `UC<id><Name>IT` for a use case, `TC<id><Name>IT` for a test case journey                                                                                                                                                                      |

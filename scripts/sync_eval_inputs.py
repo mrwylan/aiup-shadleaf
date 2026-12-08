@@ -8,6 +8,8 @@ Each scenario starts from a copy of the demo app and has removed what the agent 
 is a real, consistent project that compiles once the agent's work is added. The scenarios and what each removes are
 listed in SCENARIOS below.
 
+It also keeps the skills' references that are copies of demo app files (REFERENCE_COPIES) identical to them.
+
 Usage: sync_eval_inputs.py            write every scenario's inputs/
        sync_eval_inputs.py --check    exit 1 when an inputs/ differs from what this script would write (CI)
 """
@@ -114,9 +116,18 @@ SCENARIOS = {
 }
 
 
+# The E2E journey runs Chromium; no scenario tests the E2E layer, and an eval workspace has no browser. Every input
+# leaves it out, so its build needs none (the pom keeps Playwright; Failsafe finds no *IT).
+E2E_FILES = [
+    "src/test/java/com/example/hotel/base/e2e/BrowserTestSupport.java",
+    "src/test/java/com/example/hotel/e2e/TC001RegisterGuestAndBookRoomIT.java",
+    "src/test/java/com/example/hotel/usecase/TestCase.java",
+]
+
+
 def build(spec: dict, target: Path) -> None:
     shutil.copytree(FIXTURE, target, ignore=lambda d, names: [n for n in names if n in ALWAYS_SKIP])
-    for rel in spec["remove"]:
+    for rel in E2E_FILES + spec["remove"]:
         path = target / rel
         if not path.is_file():
             sys.exit(f"ERROR: {rel} is not a file of the demo app")
@@ -138,6 +149,34 @@ def differences(a: Path, b: Path) -> list[str]:
     for sub in cmp.common_dirs:
         found += differences(a / sub, b / sub)
     return found
+
+
+# Skill references that are demo app files wrapped in Markdown (skill folders hold only .md and .py files).
+SKILLS = ROOT / "aiup-shadleaf" / "skills"
+REFERENCE_COPIES = {
+    "shadleaf-e2e-test/references/BrowserTestSupport.java.md":
+        "src/test/java/com/example/hotel/base/e2e/BrowserTestSupport.java",
+    "shadleaf-e2e-test/references/TC001RegisterGuestAndBookRoomIT.java.md":
+        "src/test/java/com/example/hotel/e2e/TC001RegisterGuestAndBookRoomIT.java",
+}
+REFERENCE_HEADER = """<!--
+Copyright 2025-2026 Simon Martinelli and the AI Unified Process contributors.
+Part of the AI Unified Process — https://unifiedprocess.ai
+Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
+-->
+
+# {name}
+
+The source file `{name}` of the plugin's demo app, wrapped in Markdown so that every skill host installs it.
+Use the content of the code block below; a copy written to disk takes the name `{name}`.
+
+```java
+"""
+
+
+def reference_copy(source: str) -> str:
+    name = Path(source).name
+    return REFERENCE_HEADER.format(name=name) + (FIXTURE / source).read_text(encoding="utf-8") + "```\n"
 
 
 def main() -> int:
@@ -162,6 +201,17 @@ def main() -> int:
                 shutil.rmtree(inputs)
             build(spec, inputs)
             print(f"written: {inputs.relative_to(ROOT)}")
+    for reference, source in REFERENCE_COPIES.items():
+        path, text = SKILLS / reference, reference_copy(source)
+        if args.check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                failed = True
+                print(f"OUT OF SYNC: {reference} differs from fixtures/hotel/{source}")
+            else:
+                print(f"in sync: {reference}")
+        else:
+            path.write_text(text, encoding="utf-8")
+            print(f"written: {path.relative_to(ROOT)}")
     if failed:
         print("Run scripts/sync_eval_inputs.py and commit the result.")
     return 1 if failed else 0

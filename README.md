@@ -17,7 +17,7 @@ Like Vaadin Flow, a Shadleaf UI calls the service layer directly and needs no AP
 no UI state on the server: every page is one request, works without JavaScript, and scales without sticky sessions.
 htmx 4 makes the pages faster where a project already uses it.
 
-> **Status: 0.1.0, maintained outside the marketplace.** The plugin is developed here until Shadleaf 1.x has proven
+> **Status: 0.2.0, maintained outside the marketplace.** The plugin is developed here until Shadleaf 1.x has proven
 > stable and the plugin has evals; then it moves into the AI Unified Process marketplace. See
 > [Roadmap](#roadmap) and [marketplace issue #82](https://github.com/AI-Unified-Process/marketplace/issues/82).
 
@@ -27,6 +27,7 @@ htmx 4 makes the pages faster where a project already uses it.
 |-------|-----------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
 | UI    | [`/shadleaf-ui`](aiup-shadleaf/skills/shadleaf-ui/SKILL.md)           | `@Controller` classes with post/redirect/get, form objects with Bean Validation, Thymeleaf templates with `sl:*` components |
 | UI    | [`/shadleaf-ui-test`](aiup-shadleaf/skills/shadleaf-ui-test/SKILL.md) | HtmlUnit page tests on MockMvc with JavaScript off, `UC<id><Name>PageTest`                     |
+| E2E   | [`/shadleaf-e2e-test`](aiup-shadleaf/skills/shadleaf-e2e-test/SKILL.md) | Playwright for Java journeys in a real browser, app in the test process, `TC<id><Name>IT`      |
 
 ## Install
 
@@ -107,18 +108,20 @@ fixtures.
 Agreed with the marketplace maintainer in
 [issue #82](https://github.com/AI-Unified-Process/marketplace/issues/82):
 
-1. **aiup-core first.** Technology-neutral wording in `aiup-core`, as a separate pull request and release: a UI that
-   runs in process may sit on the persistence layer; a `Calls` column in `references/layer.md`; the E2E plugin chosen
-   by process rather than language; business rule markers defined by their text, with the comment syntax per layer;
-   example lists worded as properties.
-2. **Follow the new aiup-core release here.** Raise the `aiup-core` dependency to that release, add the `Calls`
-   column to `layer.md`, name the comment syntax in both `markers.md`, add a "Without a Service Layer" section to
-   `shadleaf-ui`, and settle the E2E test skill for Shadleaf projects.
-3. **Evals.** The scenarios in [`evals/aiup-shadleaf`](evals/aiup-shadleaf/README.md): the first is written, three
-   are planned. The workflow **Run evals** runs them with `claude plugin eval`, with and without the plugin, and
-   builds every run's project to check that its pages render.
-4. **Adoption.** Once Shadleaf 1.x has proven stable and the evals exist, the plugin moves into the marketplace with
-   its rows in the layer catalog, the release matrix, and the paths filter.
+1. **aiup-core first.** Done for the wording: aiup-core 3.28.0
+   ([#88](https://github.com/AI-Unified-Process/marketplace/pull/88),
+   [#93](https://github.com/AI-Unified-Process/marketplace/pull/93)) lets any UI that runs in process sit on the
+   persistence layer and chooses the E2E plugin by process. Still to come, each as its own pull request: business rule
+   markers defined by their text with the comment syntax per layer, and a `Calls` column in `references/layer.md`
+   (its own release).
+2. **Follow aiup-core here.** Done for 3.28.0: the dependency, "Without a Service Layer" in `shadleaf-ui`, and the
+   E2E test skill `shadleaf-e2e-test` (Playwright for Java, in process). After the next releases: the comment syntax
+   in the `markers.md` files and the `Calls` column in `layer.md`.
+3. **Evals.** Three scenarios in [`evals/aiup-shadleaf`](evals/aiup-shadleaf/README.md), measured with three runs per
+   arm; the workflow **Run evals** runs them with `claude plugin eval`, with and without the plugin, and builds every
+   run's project.
+4. **Adoption.** The plugin moves into the marketplace with its rows in the layer catalog, the release matrix, and
+   the paths filter.
 
 ## Privacy
 

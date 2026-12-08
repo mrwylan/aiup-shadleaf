@@ -8,8 +8,8 @@ description: >
   UC<id><Name>PageTest, each method carries @UseCase(id = "UC-XXX", scenario, businessRules). Use when the user asks
   to "test the Shadleaf page of UC-001", "write the Thymeleaf UI tests", "test the UI layer", or mentions HtmlUnit or
   MockMvc page tests in a project that combines layer plugins. Normally run by /use-case-test as the integration
-  layer, so these tests cover the business rules and the data access too; it can be run directly. For browser
-  tests of Alpine.js and htmx behaviour use the E2E test skill of the stack file.
+  layer, so these tests cover the business rules and the data access too; it can be run directly. Behaviour that
+  runs only in the browser (htmx swaps, dialogs, Alpine parts) it reports with the E2E journey it needs.
 ---
 
 <!--
@@ -38,7 +38,8 @@ lives in and leave the value out.
 ## Scope
 
 - **Consumes** the Handover of `/shadleaf-ui` (paths, request parameters, labels, messages, element ids, htmx
-  answers) or, run directly, the existing controllers and templates; the use case for every expected value.
+  answers, the Browser line) or, run directly, the existing controllers and templates; the use case for every
+  expected value; `docs/test_cases/` to find the journeys that cover the use case's browser behaviour.
 - **Produces** `UC<id><Name>PageTest` classes, the `@UseCase` annotation when it is missing, and the use case's test
   data file.
 - **Never touches** production code, templates, `docs/` other than this skill's rows of the Markers table in
@@ -148,6 +149,37 @@ everything else; never remove or rename an attribute, other tests use it.
 - **JavaScript off** (`webClient.getOptions().setJavaScriptEnabled(false)`): the test asserts the server's answer,
   not the library's scripts.
 
+## Browser Behaviour: Demand an E2E Journey
+
+A test without JavaScript sees the server's answers, never what the browser does with them. Behaviour of the use case
+that runs only in the browser is the E2E layer's, and this skill makes sure it gets there instead of passing for
+tested. Collect it per page:
+
+- from the **Browser** line of the Handover of `/shadleaf-ui`;
+- run directly, or to check that line, from the templates of the use case's pages: `hx-*` and `hx:*` attributes;
+  `commandfor`, `popovertarget`, a `<dialog>` or popover the actor opens and closes; a Shadleaf component part whose
+  documentation page, section "Without JavaScript", says it needs Alpine (a date picker's calendar, combobox
+  filtering, button-triggered tabs, a dialog opened through `open` or loaded by htmx, select-all of a table
+  selection); the project's own `x-data` components and scripts.
+
+A form that only submits, a link, and a server-rendered toast or alert are not browser behaviour; neither is an htmx
+answer, which the htmx row of "What to Test" covers from the server's side.
+
+For each entry, this layer still tests what the server does — the page without JavaScript, the htmx answers, the
+dialog's form submitted directly — and then looks for its browser test:
+
+1. The Layers table of `docs/architecture/stack.md` has an E2E row. Without one, the demand goes to `/stack`, to add
+   the E2E layer (`shadleaf-e2e-test` in a Shadleaf project).
+2. A journey covers it: a test case in `docs/test_cases/` whose Flow links this use case and has a step that goes
+   through the behaviour (searches, opens the dialog, picks the date). With `**E2E scope:** All use cases`, the use
+   case's own E2E test covers it as well. Without one, the demand goes to `/test-case`, naming the behaviour the
+   journey must go through.
+3. The journey's test exists and drives that step in the browser. Without it, the demand goes to
+   `/test-case-implement TC-XXX`.
+
+Report every entry under **Browser behaviour**, with what is missing and the command that closes the gap, or `covered
+by TC-XXX`. Never close the gap here: no JavaScript in HtmlUnit, no browser in this layer.
+
 ## Test Data Strategy
 
 The page calls the real service and the real database; nothing is mocked. An existing test data convention of the
@@ -239,7 +271,7 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
 - Assert a message, a header, or a column the specification does not state, or read an expected value off the page
 - Paraphrase or shorten a message in an assertion; assert the full text
 - Locate elements by the library's CSS classes or by position in the DOM
-- Turn JavaScript on to make a test pass; a step that needs it belongs to the E2E layer
+- Turn JavaScript on, or start a browser, to test browser behaviour; demand an E2E journey for it instead
 - Create test data through services or repositories, except the competing change a rule needs
 - Edit or delete a row of the shared test data outside a rolled-back `@Transactional` test
 - Change production code or templates; a page that cannot be tested is reported to `/shadleaf-ui`
@@ -251,14 +283,16 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
 2. Detect the convention (Step 0); ask once when there is none.
 3. Find or create the `@UseCase` annotation and the use case's test data file.
 4. Write one test per flow, business rule boundary, and access case of "What to Test"; add the htmx tests only when
-   the Handover lists htmx answers.
+   the Handover lists htmx answers. Collect the browser behaviour and look for its journeys (section "Browser
+   Behaviour: Demand an E2E Journey").
 5. Run the tests (the Unit tests or Integration tests command of `docs/architecture/stack.md`) and fix the tests'
    mechanics; leave a test failing on a value the specification states, and report it. When they cannot run here,
    say so, and check what a compiler would: every import, every method of the HtmlUnit version, and every checked
    exception declared.
 6. Update this skill's rows of the Markers table.
 7. Report: the tests written per flow, the failing ones with expected and actual value and the user's call on them
-   (`/use-case-implement UC-XXX` or `/use-case-spec UC-XXX`), **Decisions**, and **Open questions**. When run
+   (`/use-case-implement UC-XXX` or `/use-case-spec UC-XXX`), **Browser behaviour** with its demands (section
+   "Browser Behaviour: Demand an E2E Journey"), **Decisions**, and **Open questions**. When run
    directly, end with `Next: /use-case-test UC-XXX` for the layers above.
 
 ## Resources

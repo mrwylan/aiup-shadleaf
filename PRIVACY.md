@@ -6,7 +6,7 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 # Privacy Policy — aiup-shadleaf
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-08
 **Applies to:** the `aiup-shadleaf` plugin and the `aiup-shadleaf-marketplace` in this repository, all versions.
 **Maintainer:** Jakob Albrecht ([github.com/mrwylan](https://github.com/mrwylan)). Contact: an issue in
 [mrwylan/aiup-shadleaf](https://github.com/mrwylan/aiup-shadleaf/issues).
@@ -26,7 +26,7 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 | Part                                                 | Runs code? | Sends data anywhere? |
 |------------------------------------------------------|------------|----------------------|
-| Skills `shadleaf-ui`, `shadleaf-ui-test` (Markdown)   | No         | No — they are instructions your agent reads |
+| Skills `shadleaf-ui`, `shadleaf-ui-test`, `shadleaf-e2e-test` (Markdown) | No | No — they are instructions your agent reads |
 | Manifests, rules, icon                               | No         | No                   |
 | MCP server entries `context7`, `JavaDocs` (`.mcp.json`) | No, they are remote endpoints | Only when your agent calls them — see section 3 |
 
@@ -86,7 +86,10 @@ local Maven repository.
 ### 3.5 Your build
 
 When the skills compile, render, or test your project (`./mvnw`), your build tool contacts the repositories your
-project configures, as any build does. The plugin configures none of them.
+project configures, as any build does. The plugin configures none of them. When `shadleaf-e2e-test` adds Playwright
+for Java to a project (it asks first), the first test run downloads the browser from Microsoft's Playwright download
+servers, as Playwright always does; the
+[Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement) applies to that download.
 
 ## 4. Your choices
 

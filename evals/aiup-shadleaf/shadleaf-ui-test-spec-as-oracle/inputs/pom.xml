@@ -23,6 +23,8 @@
         <htmx-spring-boot.version>6.0.1</htmx-spring-boot.version>
         <!-- htmx itself, pinned: the WebJar serves it from the application's own origin and needs no Node. -->
         <htmx.version>4.0.2</htmx.version>
+        <!-- Playwright for Java, for the E2E journeys (*IT, run by Failsafe); not in the Spring Boot BOM. -->
+        <playwright.version>1.65.2</playwright.version>
     </properties>
 
     <dependencies>
@@ -109,6 +111,12 @@
             <artifactId>htmlunit</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>${playwright.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -116,6 +124,11 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <!-- Runs the *IT journeys in mvn verify; the Spring Boot parent configures its goals. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

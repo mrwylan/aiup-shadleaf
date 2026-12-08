@@ -22,13 +22,15 @@ without sticky sessions. htmx 4 makes the pages faster where a project uses it.
 |-------|---------------------------------------------------------|------------------------------------------------------------------------------------------------|
 | UI    | [`/shadleaf-ui`](skills/shadleaf-ui/SKILL.md)           | `@Controller` classes with post/redirect/get, form objects with Bean Validation, Thymeleaf templates with `sl:*` components |
 | UI    | [`/shadleaf-ui-test`](skills/shadleaf-ui-test/SKILL.md) | HtmlUnit page tests on MockMvc with JavaScript off, `UC<id><Name>PageTest`                     |
+| E2E   | [`/shadleaf-e2e-test`](skills/shadleaf-e2e-test/SKILL.md) | Playwright for Java journeys in a real browser, app in the test process, `TC<id><Name>IT`      |
 
 The skills are normally run by `aiup-core`, not one by one:
 
 ```text
 /stack                     # records Shadleaf as the UI layer in docs/architecture/stack.md
 /use-case-implement UC-001 # flyway-schema → jooq-persistence (or jpa-persistence) → spring-service → shadleaf-ui
-/use-case-test UC-001      # shadleaf-ui-test (the integration layer) → playwright-e2e-test
+/use-case-test UC-001      # shadleaf-ui-test (the integration layer) → shadleaf-e2e-test
+/test-case-implement TC-001 # shadleaf-e2e-test: the journey, with the browser behaviour the page tests reported
 /use-case-coverage UC-001  # the one audit, using the markers these skills keep in docs/architecture/stack.md
 ```
 
@@ -36,13 +38,19 @@ The skills are normally run by `aiup-core`, not one by one:
 
 | Project                     | Plugins next to `aiup-core`                                                           |
 |-----------------------------|---------------------------------------------------------------------------------------|
-| Shadleaf, jOOQ              | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-shadleaf`, `aiup-playwright`    |
-| Shadleaf, JPA               | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`, `aiup-shadleaf`, `aiup-playwright`     |
+| Shadleaf, jOOQ              | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-shadleaf`                       |
+| Shadleaf, JPA               | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`, `aiup-shadleaf`                        |
 | Shadleaf and a REST API     | as above; `spring-rest` serves other clients, the pages call the service              |
 
 `aiup-shadleaf` declares `aiup-spring-boot` as a plugin dependency: its pages call the service layer of
-`spring-service`. E2E tests of what only JavaScript does (Alpine.js dialogs, htmx swaps) come from the E2E test skill
-the stack file names, such as `playwright-e2e-test` of `aiup-playwright`.
+`spring-service`, or the repositories when the project decided against a service layer (aiup-core 3.28.0 or later).
+
+**Testing in three tiers.** The page tests of `shadleaf-ui-test` run without JavaScript, inside the JVM against the
+real database: forms, links, redirects, messages, business rules, and the htmx answers from the server's side. What
+runs only in a browser — htmx swaps and history, dialogs and popovers, the Alpine parts of components, the project's
+own scripts — they report, per page, as a demand for an E2E journey. `shadleaf-e2e-test` writes those journeys with
+Playwright for Java, the application started in the test's own process, so external systems are replaced by the same
+port fakes the page tests use.
 
 ## Install
 

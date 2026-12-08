@@ -9,7 +9,7 @@
     {
       "name": "aiup-shadleaf",
       "source": "./aiup-shadleaf",
-      "description": "AI Unified Process UI layer with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, and in-process page tests"
+      "description": "AI Unified Process UI and E2E layers with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, in-process page tests, and Playwright for Java journeys"
     }
   ]
 }

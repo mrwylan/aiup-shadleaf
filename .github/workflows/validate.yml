@@ -42,7 +42,7 @@ jobs:
         run: node scripts/prove_graders.mjs
 
   hotel-fixture:
-    name: Hotel demo app (build, page tests, render check)
+    name: Hotel demo app (build, page tests, render check, E2E journey)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -51,8 +51,13 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      # The page tests run against PostgreSQL in Testcontainers; the runner has Docker.
-      - name: Build, run the page tests and the render check
+      # The E2E journey drives Chromium through Playwright for Java: the browser and its system libraries first.
+      - name: Install Chromium for Playwright
+        run: >
+          mvn -B -ntp -f fixtures/hotel/pom.xml exec:java -Dexec.classpathScope=test
+          -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
+      # The page tests and the journey run against PostgreSQL in Testcontainers; the runner has Docker.
+      - name: Build, run the page tests, the render check, and the E2E journey
         run: mvn -B -ntp -f fixtures/hotel/pom.xml verify
       # What the agent starts from must be a green project too.
       - name: Build and test the input of shadleaf-ui-on-service-handover
@@ -82,4 +87,5 @@ jobs:
           name: hotel-test-reports
           path: |
             fixtures/hotel/target/surefire-reports/
+            fixtures/hotel/target/failsafe-reports/
             evals/aiup-shadleaf/*/inputs/target/surefire-reports/

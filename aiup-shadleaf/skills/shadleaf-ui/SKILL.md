@@ -2,11 +2,12 @@
 name: shadleaf-ui
 description: >
   Implements the UI layer of a use case (UC-XXX) as server-rendered Spring MVC with Thymeleaf and the Shadleaf
-  component library (sl:* tags in the shadcn/ui look): @Controller handlers with post/redirect/get, form objects with
+  component library (sl:* tags, the shadcn/ui look): @Controller handlers with post/redirect/get, form objects with
   Bean Validation, sl:table pages backed by a Spring Data Page, sl:form and sl:field forms, dialogs and alert dialogs,
-  toasts and alerts with the messages the specification states, and access control for the roles the use case
+  toasts and alerts with the specification's messages, and access control for the roles the use case
   names. Every page works without JavaScript; htmx 4 enhances it where the project already uses htmx. Calls the
-  service layer directly, never a REST layer, a repository, jOOQ or JPA. Use when the user asks to "build the
+  service layer directly — or the repositories, when the project has no service layer — never a REST layer, jOOQ or
+  JPA. Use when the user asks to "build the
   Thymeleaf page for UC-001", "implement the UI layer with Shadleaf", "create a Shadleaf form", or mentions sl:
   components, shadleaf-spring-boot-starter, Thymeleaf views, or htmx pages in a project that combines layer plugins.
   Normally run by /use-case-implement after the service layer; it can be run directly.
@@ -23,7 +24,8 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 ## Instructions
 
 Implement the UI layer of use case $ARGUMENTS with Spring MVC, Thymeleaf, and Shadleaf: the pages, forms, tables,
-dialogs, and messages the actor works with, rendered on the server against the service layer. Do not create tests;
+dialogs, and messages the actor works with, rendered on the server against the service layer (or the persistence
+layer, when the project has no service layer — see "Without a Service Layer"). Do not create tests;
 `/shadleaf-ui-test` follows.
 
 **Read the Shadleaf documentation of the project's version before using a component.** Take the version of
@@ -49,7 +51,8 @@ your summary; name the file it lives in and leave the value out.
 - **Consumes** only the service API from the service layer's Handover (`spring-service`; in a hexagonal project the
   service's inbound methods): the service class, its method signatures, the records or DTOs it returns, and the
   exceptions it throws for the alternative flows. Without a Handover (run directly), read the existing service
-  classes instead.
+  classes instead. When the Layers table of `docs/architecture/stack.md` marks Service `–`, it consumes the
+  persistence layer's Handover (or the existing repositories) the same way.
 - **Produces** what the actor sees and everything that serves it on the server: the `@Controller` classes of the use
   case, its form objects, its Thymeleaf templates and fragments, its menu entry in the application shell, and its
   message keys when the project keeps texts in message bundles. A `@Controller` that returns views belongs to this
@@ -86,12 +89,32 @@ the specification decides which exist, the rules, and the messages. A disagreeme
 and recorded in `docs/open_questions.md` as a non-blocking question raised by this skill. A mockup drawn with
 Shadleaf's `sketch` skin is a Shadleaf page already: take its components and their order as the layout.
 
-## A Service Layer Is Required
+## Without a Service Layer
 
-This skill calls the service layer. When the Layers table of `docs/architecture/stack.md` marks Service `–`, stop
-and hand off to `/stack`: the layer catalog lets only a Vaadin Flow UI sit on the persistence layer. When the use
-case's Secondary Actors line names a system of the stack file's `## External systems` table, the service calls its
-port; a controller never calls a `<System>Client` port.
+A Shadleaf UI runs in the application's process and its tests run in process against the real database, so the
+layer catalog lets it sit on the persistence layer: a project may decide against a service layer — a thin `ui` +
+`domain` design, usually recorded in an ADR. The Layers table then marks Service `–`, and the controller calls the
+repositories the persistence layer handed over. The decision is the project's; do not add a service, and read "the
+service" in the rest of this skill as "the repository":
+
+- Inject the repository through the controller's constructor. Its methods and record types are the controller's
+  whole API: still no `DSLContext`, `EntityManager`, `JdbcClient`, or generated jOOQ record in a controller or a
+  template.
+- No `@Transactional` in a controller. Each repository call is its own transaction; a step whose writes must succeed
+  together is a gap of the persistence layer — one repository method that performs both.
+- A template reads only what the handler put in the model, as records or projections; never a lazy association of
+  an entity, which `open-in-view` (off) no longer loads.
+- The business rules the service would check live in the form object and the handler — a Bean Validation constraint,
+  a guard, a lookup before the write — together with the query condition or database constraint below where one
+  fits. Map the persistence exceptions (`DuplicateKeyException`, `DataIntegrityViolationException`, an empty
+  `Optional`) onto the alternative flow's message, on the field it concerns.
+- The handler's access check (`@PreAuthorize`, or the security configuration's rule for its path) is the only one;
+  there is no service to repeat it.
+- This holds only while the Shadleaf UI is the single entry point. An API layer, a Hilla UI, or a use case offered
+  through the service alone needs the service layer, and so does an external system: when the use case's Secondary
+  Actors line names a system of the stack file's `## External systems` table and Service is `–`, stop and hand off to
+  `/stack`, which asks to add the service layer. With a service layer, the service calls the system's port; a
+  controller never calls a `<System>Client` port.
 
 ## One Request, One Page
 
@@ -313,7 +336,8 @@ public record BookingForm(
 ```
 
 A rule the UI enforces is still enforced by the service; the UI marker is in addition to the service marker, never
-instead of it.
+instead of it. Without a service layer the UI marker is the rule's enforcement, next to the persistence or
+migration marker of a query condition or constraint below.
 
 ## Markers
 
@@ -322,8 +346,10 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
 
 ## DO NOT
 
-- Inject a repository, a `DSLContext`, an `EntityManager`, or a generated jOOQ record into a controller
-- Put a business rule only in the controller or the template; the service owns it, the page adds feedback
+- Inject a repository into a controller when the project has a service layer, or a `DSLContext`, an
+  `EntityManager`, or a generated jOOQ record ever
+- Put a business rule only in the controller or the template when there is a service; the service owns it, the page
+  adds feedback
 - Write a `@RestController`, return JSON, or add a DTO the service does not already return
 - Change data in a `GET` handler, or keep UI state in the HTTP session
 - Build a step that works only with JavaScript; htmx and Alpine.js enhance a page that works without them
@@ -340,7 +366,8 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
 
 1. Read the inputs — from `/use-case-implement`, or directly as described above. Read the use case's mockups when it
    has a `**Mockup:**` line.
-2. Read the service Handover (or the service classes) and the existing controllers, templates, the layout, and the
+2. Read the service Handover (or the service classes; without a service layer, the persistence Handover or the
+   repositories) and the existing controllers, templates, the layout, and the
    security configuration for the conventions to follow.
 3. Determine the versions and settings from the build file and `application.properties`/`.yml`: Shadleaf, Spring
    Boot, htmx (none, 2, or 4), `shadleaf.assets.alpine`, `shadleaf.assets.variant`, and `shadleaf.skin`. Read the
@@ -378,13 +405,23 @@ Handover from shadleaf-ui (UC-001)
   restore and a body-boosted link); POST /persons answers persons/form :: person-form while it has errors, else
   redirect:htmx:/persons with the toast
   (or: htmx: not used)
+- Browser: GET /persons — search as you type and the sort and page links swap #person-results (htmx); the alert
+  dialog "Confirm Delete" opens from Delete and closes with Cancel and Escape (<dialog>, commandfor)
+  (or: Browser: nothing runs only in the browser)
 - Mockup: docs/mockups/uc-001-persons.png followed (column order, form order); not built: column "Phone" (OQ-012)
 - Calls: PersonService.list(PersonFilter filter, Pageable pageable), save(PersonForm), delete(long)
 Nothing to do: <reason>   (when the use case has no UI)
 ```
 
 The paths, request parameters, labels, messages, and element ids are what `/shadleaf-ui-test` and the E2E test skill
-locate the page by. When run directly, add one line: `Next: /use-case-test UC-XXX` (or `/shadleaf-ui-test UC-XXX`
+locate the page by. The **Browser** line names, per page, every behaviour of the use case that runs only in a browser
+and that no test without JavaScript sees: htmx swaps, history, and inherited attributes; the browser's own behaviour
+the use case relies on — a `<dialog>` or popover opened with `commandfor` or `popovertarget`, closed with Escape or a
+click outside; a Shadleaf component part that needs Alpine — the section "Without JavaScript" of its documentation
+page says which (a date picker's calendar, combobox filtering, button-triggered tabs, a dialog opened through `open`
+or loaded by htmx, select-all of a table selection); and the project's own scripts or Alpine components. A form that
+only submits, a link, and a server-rendered toast or alert are not browser behaviour. `/shadleaf-ui-test` turns each entry into a demand
+for an E2E journey. When run directly, add one line: `Next: /use-case-test UC-XXX` (or `/shadleaf-ui-test UC-XXX`
 for this layer only). Never run the coverage audit.
 
 ## Resources

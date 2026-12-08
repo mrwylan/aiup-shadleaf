@@ -58,7 +58,9 @@ skills exactly: change a skill's convention and the demo app in the same commit.
 must pass (CI job `hotel-fixture`; Docker for Testcontainers).
 
 The `inputs/` of the eval scenarios are generated from it: after a change to `fixtures/hotel/`, run
-`python3 scripts/sync_eval_inputs.py` and commit the result; never edit an `inputs/` by hand. A change to a scenario's
+`python3 scripts/sync_eval_inputs.py` and commit the result; never edit an `inputs/` by hand. The same script keeps the
+Java references of `shadleaf-e2e-test` identical to the demo app's files they wrap. The demo app's E2E journey runs
+Chromium (Playwright for Java, installed in CI before `mvn verify`); the scenario inputs leave it out. A change to a scenario's
 graders or to the demo app's UC-020 UI, its UC-020 page test, or its UC-021 search must keep
 `node scripts/prove_graders.mjs` passing.
 

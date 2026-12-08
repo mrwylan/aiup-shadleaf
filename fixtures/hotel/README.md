@@ -60,3 +60,8 @@ mvn verify
 The page tests (`UC<id><Name>PageTest`) drive the pages with HtmlUnit on MockMvc, JavaScript off, against the real
 services and a PostgreSQL database in Testcontainers, as `shadleaf-ui-test` writes them. `RenderSmokeTest` renders every
 page once, because Shadleaf checks a component's props only while it renders.
+
+The journey `TC001RegisterGuestAndBookRoomIT` runs TC-001 in Chromium with Playwright for Java, as `shadleaf-e2e-test`
+writes it, the application started in the test's own process: it registers a guest, finds them with the search as you
+type (the htmx swap no page test sees), and books a room. Failsafe runs it in `mvn verify`; the first run downloads the
+browser (`-Dheaded=true` shows it).

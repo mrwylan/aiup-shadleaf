@@ -3,7 +3,7 @@
 ## Overview
 
 **ID:** TC-001  
-**Goal:** A front desk agent registers a new guest and books a Deluxe Suite for them — verifying that a guest registered at the desk can be booked right away.  
+**Goal:** A front desk agent registers a new guest, finds them with the search as you type, and books a Deluxe Suite for them — verifying that a guest registered at the desk can be found and booked right away.  
 **Priority:** Critical  
 **Status:** Approved
 
@@ -18,12 +18,12 @@
 
 ## Flow
 
-| Step | Name                | Description                                  | Test Data                                         | Use Case                                        |
-|------|---------------------|----------------------------------------------|---------------------------------------------------|-------------------------------------------------|
-| 1    | Register guest      | The agent registers a new guest              | Mia, Keller, mia.keller@example.com, 1992-05-17   | [UC-020](../use_cases/UC-020-register-guest.md) |
-| 2    | Verify guest listed | The new guest appears on the Guests page     | -                                                 | -                                               |
-| 3    | Book room           | The agent books a Deluxe Suite for the guest | Mia Keller, Deluxe Suite, 2027-02-01, 2027-02-04  | [UC-030](../use_cases/UC-030-book-room.md)      |
-| 4    | Verify confirmation | The reservation confirmation is shown        | -                                                 | -                                               |
+| Step | Name                | Description                                                                                                            | Test Data                                        | Use Case                                        |
+|------|---------------------|------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------|-------------------------------------------------|
+| 1    | Register guest      | The agent registers a new guest                                                                                        | Mia, Keller, mia.keller@example.com, 1992-05-17  | [UC-020](../use_cases/UC-020-register-guest.md) |
+| 2    | Find guest          | On the Guests page the agent types the start of the last name; the list shows the new guest without reloading the page | Kel                                              | [UC-021](../use_cases/UC-021-find-guest.md)     |
+| 3    | Book room           | The agent books a Deluxe Suite for the guest                                                                           | Mia Keller, Deluxe Suite, 2027-02-01, 2027-02-04 | [UC-030](../use_cases/UC-030-book-room.md)      |
+| 4    | Verify confirmation | The reservation confirmation is shown                                                                                  | -                                                | -                                               |
 
 ## Validation
 
