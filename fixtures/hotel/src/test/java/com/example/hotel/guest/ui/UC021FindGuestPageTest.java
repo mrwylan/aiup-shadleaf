@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -85,6 +86,15 @@ class UC021FindGuestPageTest {
                 .hasStatusOk()
                 .bodyText()
                 .contains("<html", "id=\"guest-search\"", "anna.berger@example.com");
+    }
+
+    @Test
+    @UseCase(id = "UC-021")
+    @WithAnonymousUser
+    void sends_a_visitor_who_is_not_signed_in_to_the_login() {
+        assertThat(mvc.get().uri("/guests"))
+                .hasStatus3xxRedirection()
+                .redirectedUrl().endsWith("/login");
     }
 
     private HtmlPage search(String lastName) throws IOException {

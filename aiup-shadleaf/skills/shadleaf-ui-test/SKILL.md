@@ -145,7 +145,10 @@ everything else; never remove or rename an attribute, other tests use it.
   text, a table by the id the Handover lists; never by a CSS class of the library, which is no stable API outside the
   styling hooks.
 - **Secured pages**: `@WithMockUser(roles = "…")` on the class. HtmlUnit submits the page's real form, CSRF token
-  included, so no `.with(csrf())` is needed; a `MockMvcTester` write adds it.
+  included, so no `.with(csrf())` is needed; a `MockMvcTester` write adds it. The access case without authentication
+  is a `MockMvcTester` request in a method annotated `@WithAnonymousUser`; Spring Security redirects to an absolute
+  URL (`http://localhost/login`), so assert `.hasStatus3xxRedirection().redirectedUrl().endsWith("/login")`, never
+  `hasRedirectedUrl("/login")`.
 - **JavaScript off** (`webClient.getOptions().setJavaScriptEnabled(false)`): the test asserts the server's answer,
   not the library's scripts.
 
