@@ -23,7 +23,7 @@ bash "$root/scripts/build-overlay.sh" "$work/marketplace"
 cd "$work/marketplace"
 fail=0
 for check in check-skill-frontmatter check-skill-links check-copyright-headers check-usecase-annotation \
-             check-layer-catalog validate-plugin-manifests check-path-clashes; do
+             check-layer-catalog validate-plugin-manifests check-path-clashes check-generate-catalogue; do
   if [ ! -f "scripts/$check.sh" ]; then
     echo "SKIP: $check (not in this upstream version)"
     continue
@@ -48,6 +48,15 @@ if output=$(python3 scripts/build_plugin_evals.py --check 2>&1) &&
 else
   echo "FAIL: eval scenarios"
   printf '%s\n' "$output" | sed 's/^/    /'
+  fail=1
+fi
+# The stack files of the scenario inputs against the stack template and the markers references, the hand graders,
+# and the plugin choice of run-evals.yml.
+if output=$(bash scripts/sync-eval-fixtures.sh --check 2>&1); then
+  echo "PASS: sync-eval-fixtures --check"
+else
+  echo "FAIL: sync-eval-fixtures --check"
+  printf '%s\n' "$output" | grep -E 'DRIFT|ERROR|shadleaf' | sed 's/^/    /'
   fail=1
 fi
 exit "$fail"
