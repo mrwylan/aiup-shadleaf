@@ -82,8 +82,11 @@ Search the test sources and match what is there — never migrate an established
 HtmlUnit (`org.htmlunit:htmlunit`) is a test dependency the Spring Boot BOM manages, so adding it after the answer
 needs no second question (section "Decision Rights" of `/use-case-implement`); any other library — jsoup — is asked
 first. Declare it without a version: the BOM's applies, and it differs by Spring Boot version (HtmlUnit 4.x on Spring
-Boot 4.0 and 4.1, 5.x from 4.2). Before using an HtmlUnit API, check it against the version the build resolves. Reuse an existing Testcontainers base class or `@ServiceConnection` configuration for the database — the one
-`/spring-service-test` may already have created. Use the production database, not H2.
+Boot 4.0 and 4.1, 5.x from 4.2). Before using an HtmlUnit API, check it against the version the build resolves.
+HtmlUnit's `getPage`, `click`, and `type` throw the checked `IOException`: every test method and helper that calls
+them declares `throws IOException`, and none of them is called inside a lambda. Reuse an existing Testcontainers base
+class or `@ServiceConnection` configuration for the database — the one `/spring-service-test` may already have
+created. Use the production database, not H2.
 
 ## Test Class Naming and `@UseCase`
 
@@ -250,10 +253,13 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
 4. Write one test per flow, business rule boundary, and access case of "What to Test"; add the htmx tests only when
    the Handover lists htmx answers.
 5. Run the tests (the Unit tests or Integration tests command of `docs/architecture/stack.md`) and fix the tests'
-   mechanics; leave a test failing on a value the specification states, and report it.
+   mechanics; leave a test failing on a value the specification states, and report it. When they cannot run here,
+   say so, and check what a compiler would: every import, every method of the HtmlUnit version, and every checked
+   exception declared.
 6. Update this skill's rows of the Markers table.
 7. Report: the tests written per flow, the failing ones with expected and actual value and the user's call on them
-   (`/use-case-implement UC-XXX` or `/use-case-spec UC-XXX`), **Decisions**, and **Open questions**. When run directly, end with `Next: /use-case-test UC-XXX` for the layers above.
+   (`/use-case-implement UC-XXX` or `/use-case-spec UC-XXX`), **Decisions**, and **Open questions**. When run
+   directly, end with `Next: /use-case-test UC-XXX` for the layers above.
 
 ## Resources
 

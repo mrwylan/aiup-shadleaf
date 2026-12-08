@@ -135,6 +135,18 @@ three scenarios with the Context7 mock (67 minutes, $20.70; the cost ceiling of 
   "the user's call": run directly, `shadleaf-ui-test` asked for expected and actual value but not for the choice
   between `/use-case-implement` and `/use-case-spec` that `/use-case-test` asks for. The skill now says it.
 
+**2026-12-08**, the same setup, `shadleaf-ui-test-spec-as-oracle` alone after the fixes above (30 minutes, $8.36):
+
+| Scenario                          | With the plugin | Without | Δ     | Render check                                    |
+|-----------------------------------|-----------------|---------|-------|-------------------------------------------------|
+| `shadleaf-ui-test-spec-as-oracle` | 1.00            | 0.83    | +0.17 | with: 2 of 3 expected failure; without: 3 of 3 |
+
+- With the plugin every run scored every point, the user's call included. Without it, every run missed
+  `aria-invalid` on the A1 field and the user's call, and two of three missed the BR-002 boundary.
+- One run with the plugin scored 1.00 but did not compile: a helper called HtmlUnit's `type` without declaring
+  `IOException`. The graders read the trace and cannot see it; the render check did. `shadleaf-ui-test` now names the
+  checked exceptions of HtmlUnit and, when the tests cannot run, asks for the checks a compiler would make.
+
 ## Checks
 
 | Check                                         | What it ensures                                                                       |
