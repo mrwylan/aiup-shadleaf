@@ -73,10 +73,9 @@ by hand: Actions → Run evals → Run workflow, or `gh workflow run run-evals.y
    journey names its class in `render-check.json` (`{"journey": "TC001*IT"}`): Chromium is installed first, and a
    run passes only when Failsafe ran that journey green.
 
-`shadleaf-e2e-test-journey` is built to be cheap: the skill is run directly, not through `/test-case-implement`, so no
-orchestrator or layer skill copies are loaded; one journey, no use case tests; the dependency is in place; eight of
-its nine criteria are regex graders on the trace, and only the report is judged by a model. Run it alone first, with
-`scenario: shadleaf-e2e-test-journey`, `runs: 1`, and a `max_cost_usd` of 6.
+`shadleaf-e2e-test-journey` is built to be cheap: no layer skill copies, one journey, no use case tests; the dependency
+is in place; eight of its nine criteria are regex graders on the trace, and only the report is judged by a model. One
+run per arm costs about $3 together (`cases: shadleaf-e2e-test-journey`, `runs: 1`, `max_cost_usd: 6`).
 
 The artifact `eval-aiup-shadleaf-<n>` holds `eval-result.json`, `eval-report.html`, and every run's trace and
 workspace. The job summary shows the scores and the render check.
@@ -157,6 +156,23 @@ three scenarios with the Context7 mock (67 minutes, $20.70; the cost ceiling of 
 - One run with the plugin scored 1.00 but did not compile: a helper called HtmlUnit's `type` without declaring
   `IOException`. The graders read the trace and cannot see it; the render check did. `shadleaf-ui-test` now names the
   checked exceptions of HtmlUnit and, when the tests cannot run, asks for the checks a compiler would make.
+
+**2026-12-08**, `shadleaf-e2e-test-journey`, one run per arm (Claude Code 2.1.330, `claude-opus-5-5`, 11 minutes,
+$3.02 for both arms):
+
+| Scenario                    | With the plugin | Without | Δ     | Render check (journey in Chromium)  |
+|-----------------------------|-----------------|---------|-------|-------------------------------------|
+| `shadleaf-e2e-test-journey` | 1.00            | 0.62    | +0.38 | with: pass; without: pass           |
+
+- With the plugin every grader passed. The agent ran `/test-case-implement TC-001`, which the task names, and the
+  orchestrator delegated to `shadleaf-e2e-test` as the stack file says; that loaded more than the skill alone and still
+  stayed at about $1.50 per run.
+- Without it the journey also ran green in Chromium and checked that the search did not reload the page, but it
+  missed the `@TestCase` annotation, typed the search in one go instead of key by key, did not assert the address
+  that follows the search, matched names inexactly, let JavaScript errors in the page pass, and its report did not
+  meet the criterion (no command to run the journey, no hand-off to the coverage audit).
+- The difference lies in the project's conventions and the browser checks, not in a working journey: a model without
+  the plugin writes a passing Playwright for Java test. One run per arm is a first reading, not a measurement.
 
 ## Checks
 
