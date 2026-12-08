@@ -106,7 +106,7 @@ jobs:
         # them (<eval dir>/mocks/<server>/). Without one, the plugin's server is not started at all.
         run: |
           python3 scripts/build_plugin_evals.py aiup-shadleaf
-          cp -r evals/aiup-shadleaf/mocks build/plugin-evals/aiup-shadleaf/evals/mocks
+          cp -r "$GITHUB_WORKSPACE/evals/aiup-shadleaf/mocks" build/plugin-evals/aiup-shadleaf/evals/mocks
 
       # Runs against the overlay root: every plugin a case loads must lie under the eval target. -j 1, as upstream,
       # because parallel runs hung in API retries. The exit code is kept for the check below, which decides.

@@ -8,12 +8,14 @@ Adds what an upstream layer plugin has outside its own folder, so the upstream c
 the marketplace.json entry, the Plugins row of the layer catalog (taken from references/layer.md), the release.yml
 matrix entry and paths filter, the plugin choice of run-evals.yml, and the skills in the catalogue, the specification
 diff list, and the plugin selection of both aiup-generate implementations (with the layer skills that move no status in
-NO_STATUS of check-generate-catalogue.sh). It drops what only this repository uses from the eval folder (its README and
-the render-check.json files). The result is what the adoption pull request contains.
+NO_STATUS of check-generate-catalogue.sh). It drops what only this repository uses from the eval folder (its README,
+the render-check.json files, and the MCP mocks, which the upstream converter does not know and its eval plan would
+take for a scenario). The result is what the adoption pull request contains.
 Usage: overlay_upstream.py <marketplace clone>
 """
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -57,6 +59,7 @@ def main(root: Path) -> None:
     evals = root / "evals" / PLUGIN
     for extra in [evals / "README.md", *evals.glob("*/render-check.json")]:
         extra.unlink(missing_ok=True)
+    shutil.rmtree(evals / "mocks", ignore_errors=True)
 
     run_evals = root / ".github/workflows/run-evals.yml"
     text = run_evals.read_text(encoding="utf-8")

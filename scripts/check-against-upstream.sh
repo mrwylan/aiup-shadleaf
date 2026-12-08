@@ -50,6 +50,14 @@ else
   printf '%s\n' "$output" | sed 's/^/    /'
   fail=1
 fi
+if output=$(python3 scripts/eval_plan.py --self-test 2>&1); then
+  echo "PASS: eval_plan --self-test"
+else
+  echo "FAIL: eval_plan --self-test"
+  printf '%s\n' "$output" | grep -E 'FAIL' | sed 's/^/    /'
+  fail=1
+fi
+
 # The stack files of the scenario inputs against the stack template and the markers references, the hand graders,
 # and the plugin choice of run-evals.yml.
 if output=$(bash scripts/sync-eval-fixtures.sh --check 2>&1); then
