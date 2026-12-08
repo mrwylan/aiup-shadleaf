@@ -43,6 +43,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 public abstract class BrowserTestSupport {
 
+    /** Labels match exactly: "To" must not find the sidebar's "Toggle sidebar". */
+    protected static final Page.GetByLabelOptions EXACT = new Page.GetByLabelOptions().setExact(true);
+
     private static Playwright playwright;
     private static Browser browser;
 
@@ -84,8 +87,8 @@ public abstract class BrowserTestSupport {
     /** Signs in through the login page as the user the test data or the demo accounts name. */
     protected void signIn(String username, String password) {
         page.navigate(url("/login"));
-        page.getByLabel("Username").fill(username);
-        page.getByLabel("Password").fill(password);
+        page.getByLabel("Username", EXACT).fill(username);
+        page.getByLabel("Password", EXACT).fill(password);
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Sign in")).click();
         page.waitForURL(address -> !address.contains("/login"));
     }

@@ -74,10 +74,10 @@ class TC001RegisterGuestAndBookRoomIT extends BrowserTestSupport {
     private void registerGuest() {
         page.navigate(url("/guests"));
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Register guest").setExact(true)).click();
-        page.getByLabel("First name").fill("Mia");
-        page.getByLabel("Last name").fill("Keller");
-        page.getByLabel("Email").fill(EMAIL);
-        page.getByLabel("Date of birth").fill("1992-05-17");
+        page.getByLabel("First name", EXACT).fill("Mia");
+        page.getByLabel("Last name", EXACT).fill("Keller");
+        page.getByLabel("Email", EXACT).fill(EMAIL);
+        page.getByLabel("Date of birth", EXACT).fill("1992-05-17");
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Register").setExact(true)).click();
         PlaywrightAssertions.assertThat(page.getByText("Guest registered")).isVisible();
     }
@@ -88,7 +88,7 @@ class TC001RegisterGuestAndBookRoomIT extends BrowserTestSupport {
         markDocument();
 
         // pressSequentially types like the agent: every key fires input, which the search sends after its delay
-        page.getByLabel("Search by last name").pressSequentially(lastNameStart);
+        page.getByLabel("Search by last name", EXACT).pressSequentially(lastNameStart);
 
         // the address follows the search (hx-push-url) once htmx has swapped the results
         PlaywrightAssertions.assertThat(page).hasURL(Pattern.compile("[?&]lastName=" + lastNameStart));
@@ -103,19 +103,19 @@ class TC001RegisterGuestAndBookRoomIT extends BrowserTestSupport {
     private void bookRoom() {
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Reservations").setExact(true)).click();
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("New Reservation").setExact(true)).click();
-        page.getByLabel("Guest").selectOption(new SelectOption()
+        page.getByLabel("Guest", EXACT).selectOption(new SelectOption()
                 .setLabel("Keller, Mia (" + EMAIL + ")"));
-        page.getByLabel("Room type").selectOption(new SelectOption()
+        page.getByLabel("Room type", EXACT).selectOption(new SelectOption()
                 .setLabel("Deluxe Suite"));
-        page.getByLabel("Arrival").fill("2027-02-01");
-        page.getByLabel("Departure").fill("2027-02-04");
+        page.getByLabel("Arrival", EXACT).fill("2027-02-01");
+        page.getByLabel("Departure", EXACT).fill("2027-02-04");
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Confirm").setExact(true)).click();
     }
 
     private void assertReservationListed() {
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Reservations").setExact(true)).click();
-        page.getByLabel("From").fill("2027-02-01");
-        page.getByLabel("To").fill("2027-02-04");
+        page.getByLabel("From", EXACT).fill("2027-02-01");
+        page.getByLabel("To", EXACT).fill("2027-02-04");
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search").setExact(true)).click();
 
         Locator rows = page.locator("#reservation-table tbody tr").filter(new Locator.FilterOptions().setHasText("Keller"));

@@ -243,12 +243,14 @@ error in the page fails the test through the base class; never suppress it.
 
 ## Locating Elements
 
-- **By what the actor sees:** `page.getByLabel("Last name")` for a field, `page.getByRole(AriaRole.BUTTON, new
+- **By what the actor sees:** `page.getByLabel("Last name", EXACT)` for a field, `page.getByRole(AriaRole.BUTTON, new
   Page.GetByRoleOptions().setName("Register").setExact(true))` for a button or link, `getByRole(AriaRole.DIALOG, …)`
   for a dialog, `page.getByText("Guest registered")` for a toast or message.
 - **A table by the id the Handover lists** (`page.locator("#guest-table")`), its cells by `getByRole(AriaRole.CELL,
   …)`. Never a CSS class of Shadleaf: markup outside its styling hooks may change in a minor release.
-- `setExact(true)` on every name that another element's name contains ("Guests" and "Register guest").
+- Exact names everywhere: `setExact(true)` on every role name, and the base class's `EXACT` options on every label
+  (`page.getByLabel("To", EXACT)`) — a label matches by substring otherwise, and "To" also finds the sidebar's
+  "Toggle sidebar" button. Strict mode then fails the step.
 - Assert a locator with `com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat` (`isVisible`, `hasText`,
   `hasCount`, `hasURL`), which retries, and a plain value with AssertJ's `assertThat`. Both are named `assertThat`:
   import AssertJ statically and call Playwright's qualified, as the templates do.

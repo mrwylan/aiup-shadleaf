@@ -132,6 +132,11 @@ def build(spec: dict, target: Path) -> None:
         if not path.is_file():
             sys.exit(f"ERROR: {rel} is not a file of the demo app")
         path.unlink()
+        # Git keeps no empty directories: drop the ones the removal leaves behind.
+        parent = path.parent
+        while parent != target and not any(parent.iterdir()):
+            parent.rmdir()
+            parent = parent.parent
     for rel, pattern, replacement in spec["edit"]:
         path = target / rel
         text = path.read_text(encoding="utf-8")
