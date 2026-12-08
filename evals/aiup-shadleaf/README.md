@@ -19,6 +19,7 @@ upstream layout (`evals/<plugin>/<scenario>/` with `scenario.json`, `task.md`, `
 | `shadleaf-ui-follows-mockup`          | `shadleaf-ui`      | Planned | Takes the layout from the mockup and the fields, rules, and messages from the specification     |
 | `shadleaf-ui-htmx-enhancement`        | `shadleaf-ui`      | Written | Adds search as you type to the Guests view (UC-021, NFR-005) in a project that loads htmx 4 but has no page using it: the page's own URL, only the results swapped, htmx 4's explicit inheritance for the sort and page links, the fragment never for a history restore, the plain page unchanged, no new dependency or script, a Handover |
 | `shadleaf-ui-test-spec-as-oracle`     | `shadleaf-ui-test` | Written | Writes the page tests of UC-020 in the project's HtmlUnit convention against an implementation that confirms with "Guest saved" where the specification says "Guest registered": every expected value from the specification, A1 as a field error, BR-002 at its boundary through the page, no mocks, only its own rows removed, production code untouched, the expected failure reported |
+| `shadleaf-ui-test-browser-gap`        | `shadleaf-ui-test` | Written | Writes the page tests of UC-021, whose Guests view searches as you type with htmx, in a project whose only journey does not go through it: the search through the plain form, the htmx answers from the server's side (fragment, history restore), no browser, and the search reported as browser behaviour no journey covers, handed off to `/test-case` |
 | `shadleaf-e2e-test-journey`           | `shadleaf-e2e-test` | Written | Automates TC-001 in a project with page tests but no browser test: Playwright for Java against the application in the test's process, `@TestCase` with the Flow's use cases in order, one test with a step per row, the htmx search as you type checked without a page reload, retrying waits and exact names, the reservation removed before the guest, JavaScript errors failing the test, an honest report; the render check runs the journey in Chromium |
 
 ## Inputs come from the demo app
@@ -30,7 +31,8 @@ set back to `Approved`, and without htmx (the project as it was before NFR-005).
 is the htmx of the Guests view (the attributes in its template, the fragment answer of `FindGuestController`, the htmx
 tests of its page test), with NFR-005 set back to `Open`; the layout keeps loading htmx. For
 `shadleaf-ui-test-spec-as-oracle` it is the page test of UC-020 and its test data, the Markers rows of
-`shadleaf-ui-test`, and one seeded defect: the controller confirms with "Guest saved". For `shadleaf-e2e-test-journey`
+`shadleaf-ui-test`, and one seeded defect: the controller confirms with "Guest saved". For `shadleaf-ui-test-browser-gap` it is the page test of UC-021, and TC-001 is set back to the
+journey without the search (three steps), so no test case goes through UC-021. For `shadleaf-e2e-test-journey`
 it is the browser test base class, the `@TestCase` annotation, and the Markers rows of `shadleaf-e2e-test`; the build
 keeps Playwright for Java, so the run spends nothing on the dependency question. Every other input leaves the journey
 out too. The input is therefore a real

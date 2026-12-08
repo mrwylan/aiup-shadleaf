@@ -66,6 +66,8 @@ jobs:
         run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-htmx-enhancement/inputs/pom.xml verify
       - name: Build and test the input of shadleaf-ui-test-spec-as-oracle
         run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-test-spec-as-oracle/inputs/pom.xml verify
+      - name: Build and test the input of shadleaf-ui-test-browser-gap
+        run: mvn -B -ntp -f evals/aiup-shadleaf/shadleaf-ui-test-browser-gap/inputs/pom.xml verify
       - name: The seeded defect fails the reference test on "Guest registered" only
         # The demo app's own UC-020 page test, dropped into the scenario's input as a run's workspace: the render check
         # must report the expected failure, as it would for an agent that takes its values from the specification.

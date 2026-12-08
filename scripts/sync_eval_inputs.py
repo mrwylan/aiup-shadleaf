@@ -121,11 +121,29 @@ TC001_E2E = {
     ],
 }
 
+# shadleaf-ui-test-browser-gap: the demo app without the page test of UC-021 and with TC-001 as it was before the
+# search as you type: no journey goes through the htmx search, so the page tests must report it as an E2E gap.
+TC001 = "docs/test_cases/TC-001-register-guest-and-book-room.md"
+UC021_BROWSER_GAP = {
+    "remove": [
+        "src/test/java/com/example/hotel/guest/ui/UC021FindGuestPageTest.java",
+    ],
+    "edit": [
+        (TC001, r"registers a new guest, finds them with the search as you type, and books", "registers a new guest and books"),
+        (TC001, r"verifying that a guest registered at the desk can be found and booked", "verifying that a guest registered at the desk can be booked"),
+        (TC001, r"\n\| 2    \| Find guest [^\n]*", ""),
+        (TC001, r"\| 3    \| Book room ", "| 2    | Book room "),
+        (TC001, r"\| 4    \| Verify confirmation ", "| 3    | Verify confirmation "),
+        (TC001, r"shown after step 3\.", "shown after step 2."),
+    ],
+}
+
 SCENARIOS = {
     "shadleaf-ui-on-service-handover": UC020_UI,
     "shadleaf-ui-htmx-enhancement": UC021_HTMX,
     "shadleaf-ui-test-spec-as-oracle": UC020_UI_TEST,
     "shadleaf-e2e-test-journey": TC001_E2E,
+    "shadleaf-ui-test-browser-gap": UC021_BROWSER_GAP,
 }
 
 

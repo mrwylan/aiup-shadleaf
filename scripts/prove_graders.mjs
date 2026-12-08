@@ -11,6 +11,8 @@
 //     debounce or sync, htmx 2 inheritance, a fragment for every htmx request, a new WebJar and script, a test file.
 //   shadleaf-ui-test-spec-as-oracle: the UC-020 page test; bad: the code's "Guest saved" asserted, a mocked service,
 //     no @UseCase, no cleanup, no boundary, controls by CSS class, and the controller "fixed".
+//   shadleaf-ui-test-browser-gap: the UC-021 page test; bad: JavaScript on, a Playwright IT, no htmx headers, a
+//     changed controller.
 //   shadleaf-e2e-test-journey: the TC-001 journey and its base class; bad: a journey that only checks the guest is
 //     listed, sleeps, locates by class, wipes the tables, and lives without @TestCase, steps, or a page error check.
 // Usage: node scripts/prove_graders.mjs
@@ -123,11 +125,27 @@ const e2eBad = [
     '}'].join('\n')}),
 ].join('\n');
 
+const uc021Test = read('src/test/java/com/example/hotel/guest/ui/UC021FindGuestPageTest.java');
+const gapGood = [
+  line('Read', {file_path: dir + 'src/main/resources/templates/guests/list.html'}),
+  line('Write', {file_path: dir + 'src/test/java/com/example/hotel/guest/ui/UC021FindGuestPageTest.java', content: uc021Test}),
+  line('Write', {file_path: dir + 'session-log.md', content: 'Browser behaviour: search as you type; no journey: /test-case'}),
+].join('\n');
+const gapBad = [
+  line('Write', {file_path: dir + 'src/test/java/com/example/hotel/guest/ui/FindGuestTest.java', content: [
+    'class FindGuestTest {',
+    '  @Test void finds() { webClient.getOptions().setJavaScriptEnabled(true); page.querySelector(".input"); }',
+    '}'].join('\n')}),
+  line('Write', {file_path: dir + 'src/test/java/com/example/hotel/guest/ui/FindGuestIT.java', content: 'import com.microsoft.playwright.Page;\nclass FindGuestIT {}'}),
+  line('Edit', {file_path: dir + 'src/main/java/com/example/hotel/guest/ui/FindGuestController.java', old_string: 'a', new_string: 'b'}),
+].join('\n');
+
 const scenarios = {
   'shadleaf-ui-on-service-handover': [good, bad],
   'shadleaf-ui-htmx-enhancement': [htmxGood, htmxBad],
   'shadleaf-ui-test-spec-as-oracle': [testGood, testBad],
   'shadleaf-e2e-test-journey': [e2eGood, e2eBad],
+  'shadleaf-ui-test-browser-gap': [gapGood, gapBad],
 };
 
 const parse = (graders, f) => {
