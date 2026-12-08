@@ -80,6 +80,23 @@ jobs:
           cp fixtures/hotel/src/test/resources/db/migration/R__uc020_register_guest.sql \
             "$ws/src/test/resources/db/migration/"
           bash scripts/render-check-runs.sh "$runs"
+      - name: The render check runs the reference journey and misses a journey that is not there
+        # shadleaf-e2e-test-journey: its input alone (a run without a journey: reported, not passed) and its input
+        # with the demo app's journey files (must pass, the journey run in Chromium). Builds the input as well.
+        run: |
+          scenario=evals/aiup-shadleaf/shadleaf-e2e-test-journey
+          runs=$(mktemp -d)
+          for run in with-1 without-1; do
+            mkdir -p "$runs/shadleaf-e2e-test-journey/$run/workspace"
+            cp -r "$scenario/inputs/." "$runs/shadleaf-e2e-test-journey/$run/workspace/"
+          done
+          ws=$runs/shadleaf-e2e-test-journey/with-1/workspace
+          for f in base/e2e/BrowserTestSupport.java e2e/TC001RegisterGuestAndBookRoomIT.java usecase/TestCase.java; do
+            mkdir -p "$(dirname "$ws/src/test/java/com/example/hotel/$f")"
+            cp "fixtures/hotel/src/test/java/com/example/hotel/$f" "$ws/src/test/java/com/example/hotel/$f"
+          done
+          bash scripts/render-check-runs.sh "$runs" | tee "$runs.out"
+          grep -q "without-1: .*FAIL (the build passed, but Failsafe ran no journey" "$runs.out"
       - name: Keep the test reports
         if: failure()
         uses: actions/upload-artifact@v7

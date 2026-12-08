@@ -13,7 +13,9 @@
 # tool calls from its trace.jsonl, which shows whether the agent read the documentation (the Context7 mock).
 # A scenario that seeds a defect names the specification's value in evals/aiup-shadleaf/<scenario>/render-check.json
 # ({"expected_failure": "<text>"}): its runs pass when the agent's tests compile and fail only on that value
-# (scripts/surefire_failures.py), and fail when every test passes.
+# (scripts/surefire_failures.py), and fail when every test passes. A scenario that writes a browser journey names its
+# class pattern ({"journey": "TC001*IT"}): its runs also fail when Failsafe ran no such class, and Chromium is
+# installed for Playwright before the first build that needs it.
 # Needs Java, Maven, Docker.
 set -uo pipefail
 
@@ -22,6 +24,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
 fail=0
 count=0
+chromium=""
 
 {
   echo "### Render check"
@@ -36,9 +39,11 @@ for run in "$runs"/*/*/; do
   name=${name%/}
   count=$((count + 1))
   expected=""
+  journey=""
   config="$root/evals/aiup-shadleaf/${name%%/*}/render-check.json"
   if [ -f "$config" ]; then
-    expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["expected_failure"])' "$config")
+    expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("expected_failure", ""))' "$config")
+    journey=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("journey", ""))' "$config")
   fi
   # "mcp__plugin_aiup-shadleaf_context7__query-docs" counted as "context7 query-docs ×2"
   mcp=$(grep -ohE '"name": ?"mcp__[^"]+"' "$run/trace.jsonl" 2>/dev/null | sed -E 's/.*"mcp__(plugin_[^_]+_)?([^"]*)"/\2/; s/__/ /' |
@@ -53,6 +58,12 @@ for run in "$runs"/*/*/; do
     copy=$(mktemp -d)
     cp -r "$(dirname "$pom")"/. "$copy"
     log="$copy.log"
+    if [ -z "$chromium" ] && grep -q "com.microsoft.playwright" "$copy/pom.xml"; then
+      chromium=installed
+      mvn -B -ntp -q -f "$copy/pom.xml" exec:java -Dexec.classpathScope=test \
+        -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium" > "$copy.chromium.log" 2>&1 ||
+        echo "render-check-runs.sh: installing Chromium failed (see $copy.chromium.log)"
+    fi
     if mvn -B -ntp -f "$copy/pom.xml" verify > "$log" 2>&1 && [ -n "$expected" ]; then
       result="FAIL (every test passed, although the page shows another value than \"$expected\")"
     elif [ -n "$expected" ]; then
@@ -68,6 +79,15 @@ for run in "$runs"/*/*/; do
       tests=$(grep -E "^\[INFO\] Tests run: [0-9]+, Failures: 0, Errors: 0, Skipped: [0-9]+$" "$log" | tail -1 | sed 's/^\[INFO\] //')
       pages=$(grep -oE "^RENDERED GET [^ ]+ [0-9]+" "$log" | sed 's/^RENDERED GET //' | sort -u | paste -sd ';' - | sed 's/;/; /g')
       result="pass (${tests:-no test summary}; rendered: ${pages:-none listed})"
+      if [ -n "$journey" ]; then
+        # shellcheck disable=SC2086 # the pattern is a glob on purpose
+        report=$(ls "$copy"/target/failsafe-reports/TEST-*.$journey.xml 2>/dev/null | head -1)
+        if [ -z "$report" ]; then
+          result="FAIL (the build passed, but Failsafe ran no journey $journey)"
+        else
+          result="pass (journey $(basename "$report" .xml | sed 's/^TEST-//') ran in Chromium; ${tests:-no test summary})"
+        fi
+      fi
       echo "::group::$name: rendered pages"
       grep -E "^RENDERED GET" "$log" | sort -u
       echo "::endgroup::"

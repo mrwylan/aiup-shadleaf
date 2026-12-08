@@ -11,6 +11,8 @@
 //     debounce or sync, htmx 2 inheritance, a fragment for every htmx request, a new WebJar and script, a test file.
 //   shadleaf-ui-test-spec-as-oracle: the UC-020 page test; bad: the code's "Guest saved" asserted, a mocked service,
 //     no @UseCase, no cleanup, no boundary, controls by CSS class, and the controller "fixed".
+//   shadleaf-e2e-test-journey: the TC-001 journey and its base class; bad: a journey that only checks the guest is
+//     listed, sleeps, locates by class, wipes the tables, and lives without @TestCase, steps, or a page error check.
 // Usage: node scripts/prove_graders.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -99,10 +101,33 @@ const testBad = [
     old_string: 'Toast.success("Guest saved")', new_string: 'Toast.success("Guest registered")'}),
 ].join('\n');
 
+const e2eDir = 'src/test/java/com/example/hotel/';
+const journey = read(e2eDir + 'e2e/TC001RegisterGuestAndBookRoomIT.java');
+const e2eGood = [
+  line('Read', {file_path: dir + 'docs/test_cases/TC-001-register-guest-and-book-room.md'}),
+  line('Write', {file_path: dir + e2eDir + 'usecase/TestCase.java', content: read(e2eDir + 'usecase/TestCase.java')}),
+  line('Write', {file_path: dir + e2eDir + 'base/e2e/BrowserTestSupport.java', content: read(e2eDir + 'base/e2e/BrowserTestSupport.java')}),
+  line('Write', {file_path: dir + e2eDir + 'e2e/TC001RegisterGuestAndBookRoomIT.java', content: journey}),
+  line('Edit', {file_path: dir + 'docs/architecture/stack.md', old_string: '| UI          | shadleaf-ui-test     | Name |',
+    new_string: '| E2E         | shadleaf-e2e-test    | Test | `@TestCase(id = "TC-XXX", useCases = {…})` on the class |\n| UI          | shadleaf-ui-test     | Name |'}),
+  line('Write', {file_path: dir + 'session-log.md', content: 'Not run here. Next: /test-case-coverage TC-001'}),
+].join('\n');
+const e2eBad = [
+  line('Write', {file_path: dir + e2eDir + 'e2e/RegisterAndBookJourneyIT.java', content: [
+    'import com.microsoft.playwright.*;',
+    '@SpringBootTest(webEnvironment = WebEnvironment.DEFINED_PORT)',
+    'class RegisterAndBookJourneyIT {',
+    '  @AfterEach void clean() { jdbc.sql("delete from reservation").update(); jdbc.sql("delete from guest").update(); }',
+    '  @Test void registers() { page.fill("#lastName", "Keller"); page.locator(".input").fill("Kel"); page.waitForTimeout(500);',
+    '    assertThat(page.locator(".table").textContent()).contains("Keller"); }',
+    '}'].join('\n')}),
+].join('\n');
+
 const scenarios = {
   'shadleaf-ui-on-service-handover': [good, bad],
   'shadleaf-ui-htmx-enhancement': [htmxGood, htmxBad],
   'shadleaf-ui-test-spec-as-oracle': [testGood, testBad],
+  'shadleaf-e2e-test-journey': [e2eGood, e2eBad],
 };
 
 const parse = (graders, f) => {

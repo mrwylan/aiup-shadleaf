@@ -109,10 +109,23 @@ UC020_UI_TEST = {
     ],
 }
 
+# shadleaf-e2e-test-journey: the demo app without its journey (E2E_FILES, always left out), its base class, and the
+# @TestCase annotation, and without the skill's Markers rows. The build keeps Playwright for Java and Failsafe, so
+# the run tests the journey, not the dependency question.
+TC001_E2E = {
+    "remove": [],
+    "edit": [
+        ("docs/architecture/stack.md", r"\n\| E2E +\| shadleaf-e2e-test +\| Test \| `@DisplayName[^\n]*", ""),
+        ("docs/architecture/stack.md", r"\n\| E2E +\| shadleaf-e2e-test +\| Test \| `@TestCase[^\n]*", ""),
+        ("docs/architecture/stack.md", r"\n\| E2E +\| shadleaf-e2e-test +\| Name \|[^\n]*", ""),
+    ],
+}
+
 SCENARIOS = {
     "shadleaf-ui-on-service-handover": UC020_UI,
     "shadleaf-ui-htmx-enhancement": UC021_HTMX,
     "shadleaf-ui-test-spec-as-oracle": UC020_UI_TEST,
+    "shadleaf-e2e-test-journey": TC001_E2E,
 }
 
 

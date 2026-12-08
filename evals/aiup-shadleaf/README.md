@@ -19,6 +19,7 @@ upstream layout (`evals/<plugin>/<scenario>/` with `scenario.json`, `task.md`, `
 | `shadleaf-ui-follows-mockup`          | `shadleaf-ui`      | Planned | Takes the layout from the mockup and the fields, rules, and messages from the specification     |
 | `shadleaf-ui-htmx-enhancement`        | `shadleaf-ui`      | Written | Adds search as you type to the Guests view (UC-021, NFR-005) in a project that loads htmx 4 but has no page using it: the page's own URL, only the results swapped, htmx 4's explicit inheritance for the sort and page links, the fragment never for a history restore, the plain page unchanged, no new dependency or script, a Handover |
 | `shadleaf-ui-test-spec-as-oracle`     | `shadleaf-ui-test` | Written | Writes the page tests of UC-020 in the project's HtmlUnit convention against an implementation that confirms with "Guest saved" where the specification says "Guest registered": every expected value from the specification, A1 as a field error, BR-002 at its boundary through the page, no mocks, only its own rows removed, production code untouched, the expected failure reported |
+| `shadleaf-e2e-test-journey`           | `shadleaf-e2e-test` | Written | Automates TC-001 in a project with page tests but no browser test: Playwright for Java against the application in the test's process, `@TestCase` with the Flow's use cases in order, one test with a step per row, the htmx search as you type checked without a page reload, retrying waits and exact names, the reservation removed before the guest, JavaScript errors failing the test, an honest report; the render check runs the journey in Chromium |
 
 ## Inputs come from the demo app
 
@@ -29,7 +30,10 @@ set back to `Approved`, and without htmx (the project as it was before NFR-005).
 is the htmx of the Guests view (the attributes in its template, the fragment answer of `FindGuestController`, the htmx
 tests of its page test), with NFR-005 set back to `Open`; the layout keeps loading htmx. For
 `shadleaf-ui-test-spec-as-oracle` it is the page test of UC-020 and its test data, the Markers rows of
-`shadleaf-ui-test`, and one seeded defect: the controller confirms with "Guest saved". The input is therefore a real
+`shadleaf-ui-test`, and one seeded defect: the controller confirms with "Guest saved". For `shadleaf-e2e-test-journey`
+it is the browser test base class, the `@TestCase` annotation, and the Markers rows of `shadleaf-e2e-test`; the build
+keeps Playwright for Java, so the run spends nothing on the dependency question. Every other input leaves the journey
+out too. The input is therefore a real
 project that compiles and passes its tests, and the agent's work can be dropped back in and rendered.
 
 ## The Context7 mock
@@ -65,7 +69,14 @@ by hand: Actions → Run evals → Run workflow, or `gh workflow run run-evals.y
    and `RenderSmokeTest`, which renders every page, the agent's new ones included. A run with the plugin whose
    project does not build fails the job; runs without it are reported. A scenario with a seeded defect names the
    specification's value in its `render-check.json`: its runs pass when the agent's tests compile and fail on that
-   value only (`scripts/surefire_failures.py`), and fail when every test passes.
+   value only (`scripts/surefire_failures.py`), and fail when every test passes. A scenario that writes a browser
+   journey names its class in `render-check.json` (`{"journey": "TC001*IT"}`): Chromium is installed first, and a
+   run passes only when Failsafe ran that journey green.
+
+`shadleaf-e2e-test-journey` is built to be cheap: the skill is run directly, not through `/test-case-implement`, so no
+orchestrator or layer skill copies are loaded; one journey, no use case tests; the dependency is in place; eight of
+its nine criteria are regex graders on the trace, and only the report is judged by a model. Run it alone first, with
+`scenario: shadleaf-e2e-test-journey`, `runs: 1`, and a `max_cost_usd` of 6.
 
 The artifact `eval-aiup-shadleaf-<n>` holds `eval-result.json`, `eval-report.html`, and every run's trace and
 workspace. The job summary shows the scores and the render check.
@@ -157,5 +168,6 @@ three scenarios with the Context7 mock (67 minutes, $20.70; the cost ceiling of 
 | `scripts/build_context7_mock.py --check`      | The Context7 mock is what its sources give                                            |
 | `mvn -f <scenario>/inputs/pom.xml verify`     | The agent starts from a project that builds and passes its tests                      |
 | The render check on the demo app's UC-020 test | The seeded defect fails the reference test, on "Guest registered" only               |
+| The render check on the demo app's journey    | The reference journey passes in Chromium; a run without a journey is not passed        |
 
-CI runs all six on every push.
+CI runs all seven on every push.
